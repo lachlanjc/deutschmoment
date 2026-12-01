@@ -1,25 +1,35 @@
+import { Button } from '@astryxdesign/core/Button'
+import { Center } from '@astryxdesign/core/Center'
+import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Theme } from '@astryxdesign/core/theme'
+import { InfoCircle } from '@saman-icons/react/sharp-outline'
 import {
   HeadContent,
   Outlet,
   Scripts,
   createRootRoute,
+  type ErrorComponentProps,
 } from '@tanstack/react-router'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { AppShell } from '../components/AppShell'
-import { DictionaryProvider } from '../components/DictionaryContext'
-import { DictionaryDrawer } from '../components/DictionaryDrawer'
+import {
+  DictionaryProvider,
+  useDictionary,
+} from '../components/DictionaryContext'
 import { getAuthContextFn } from '../server/entries'
 import { notebookTheme } from '../theme/notebook'
 import appCss from '../styles.css?url'
 
+const LazyDictionaryDrawer = lazy(() =>
+  import('../components/DictionaryDrawer').then((m) => ({
+    default: m.DictionaryDrawer,
+  })),
+)
+
 export const Route = createRootRoute({
   loader: async () => {
-    try {
-      const identity = await getAuthContextFn()
-      return { identity }
-    } catch {
-      return { identity: null }
-    }
+    const identity = await getAuthContextFn()
+    return { identity }
   },
   head: () => ({
     meta: [
@@ -29,6 +39,24 @@ export const Route = createRootRoute({
         content: 'width=device-width, initial-scale=1, viewport-fit=cover',
       },
       {
+        name: 'apple-mobile-web-app-capable',
+        content: 'yes',
+      },
+      {
+        name: 'apple-mobile-web-app-title',
+        content: 'Deutschmoment',
+      },
+      {
+        name: 'theme-color',
+        content: '#FFFFFF',
+        media: '(prefers-color-scheme: light)',
+      },
+      {
+        name: 'theme-color',
+        content: '#0A0A0A',
+        media: '(prefers-color-scheme: dark)',
+      },
+      {
         title: 'Deutschmoment',
       },
     ],
@@ -36,6 +64,18 @@ export const Route = createRootRoute({
       {
         rel: 'stylesheet',
         href: appCss,
+      },
+      {
+        rel: 'manifest',
+        href: '/manifest.json',
+      },
+      {
+        rel: 'icon',
+        href: '/favicon.ico',
+      },
+      {
+        rel: 'apple-touch-icon',
+        href: '/logo192.png',
       },
       ...(import.meta.env.DEV
         ? [
@@ -49,8 +89,30 @@ export const Route = createRootRoute({
   }),
 
   component: RootLayout,
+  errorComponent: RootError,
   shellComponent: RootDocument,
 })
+
+function DictionaryDrawerHost() {
+  const { isOpen } = useDictionary()
+  const [hasOpened, setHasOpened] = useState(false)
+
+  useEffect(() => {
+    if (isOpen) {
+      setHasOpened(true)
+    }
+  }, [isOpen])
+
+  if (!isOpen && !hasOpened) {
+    return null
+  }
+
+  return (
+    <Suspense fallback={null}>
+      <LazyDictionaryDrawer />
+    </Suspense>
+  )
+}
 
 function RootLayout() {
   const { identity } = Route.useLoaderData()
@@ -60,8 +122,47 @@ function RootLayout() {
         <AppShell identity={identity}>
           <Outlet />
         </AppShell>
-        <DictionaryDrawer />
+        <DictionaryDrawerHost />
       </DictionaryProvider>
+    </Theme>
+  )
+}
+
+function RootError({ error, reset }: ErrorComponentProps) {
+  const message =
+    error instanceof Error ? error.message : 'An unexpected error occurred.'
+  const isAuthError =
+    message.includes('Authentication required') ||
+    message.includes('Cloudflare Access')
+
+  return (
+    <Theme theme={notebookTheme}>
+      <Center minHeight="100dvh" padding={6}>
+        <EmptyState
+          icon={<InfoCircle size={28} />}
+          title={isAuthError ? 'Sign in required' : 'Something went wrong'}
+          description={
+            isAuthError
+              ? 'This journal is protected by Cloudflare Access. Sign in through your Access domain to continue.'
+              : message
+          }
+          actions={
+            isAuthError ? (
+              <Button
+                label="Reload"
+                variant="primary"
+                onClick={() => window.location.reload()}
+              />
+            ) : (
+              <Button
+                label="Try again"
+                variant="primary"
+                onClick={() => reset()}
+              />
+            )
+          }
+        />
+      </Center>
     </Theme>
   )
 }
