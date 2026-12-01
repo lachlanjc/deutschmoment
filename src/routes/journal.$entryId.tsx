@@ -95,6 +95,9 @@ function JournalEntryDetailPage() {
             onWordSaved={() => {
               void router.invalidate()
             }}
+            onMistakeDeleted={() => {
+              void router.invalidate()
+            }}
             onRetryProcessing={handleRetry}
             onDeleteEntry={handleDelete}
             defaultExpanded

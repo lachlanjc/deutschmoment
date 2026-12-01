@@ -7,6 +7,7 @@ import { Divider } from '@astryxdesign/core/Divider'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Grid } from '@astryxdesign/core/Grid'
 import { Heading } from '@astryxdesign/core/Heading'
+import { IconButton } from '@astryxdesign/core/IconButton'
 import { List, ListItem } from '@astryxdesign/core/List'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
@@ -18,6 +19,7 @@ import {
   BarChart,
   Fire,
   Microphone,
+  Trash,
 } from '@saman-icons/react/sharp-outline'
 import { useEffect, useState } from 'react'
 import { MicroDrillCard } from '../components/MicroDrillCard'
@@ -25,6 +27,7 @@ import { MistakeTrendsCard } from '../components/MistakeTrendsCard'
 import { badgeVariantForCategory } from '../components/mistakeBadge'
 import { MISTAKE_CATEGORY_META } from '../lib/mistakes'
 import { formatDuration, getLocalDateString } from '../lib/recorder'
+import { deleteMistakeFn } from '../server/entries'
 import { getInsightsFn, type InsightsData } from '../server/insights'
 
 const styles = stylex.create({
@@ -75,7 +78,31 @@ function InsightsPage() {
   const navigate = useNavigate()
   const [clientData, setClientData] = useState<InsightsData | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [deletingMistakeId, setDeletingMistakeId] = useState<string | null>(
+    null,
+  )
   const data = clientData ?? loaderData
+
+  const handleDeleteExample = async (mistakeId: string) => {
+    setDeletingMistakeId(mistakeId)
+    setError(null)
+    try {
+      await deleteMistakeFn({ data: { mistakeId } })
+      if (clientData) {
+        const refreshed = await getInsightsFn({
+          data: { todayDate: getLocalDateString() },
+        })
+        setClientData(refreshed)
+      }
+      void router.invalidate()
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to delete correction',
+      )
+    } finally {
+      setDeletingMistakeId(null)
+    }
+  }
 
   useEffect(() => {
     const clientToday = getLocalDateString()
@@ -239,6 +266,7 @@ function InsightsPage() {
                           <ListItem
                             key={ex.id}
                             itemKey={ex.id}
+                            align="first-line"
                             label={
                               <Stack
                                 direction="horizontal"
@@ -257,6 +285,17 @@ function InsightsPage() {
                             }
                             description={
                               <Text type="supporting">{ex.explanation}</Text>
+                            }
+                            endContent={
+                              <IconButton
+                                label="Delete correction"
+                                tooltip="Delete correction"
+                                size="sm"
+                                variant="ghost"
+                                icon={<Trash size={14} />}
+                                isLoading={deletingMistakeId === ex.id}
+                                onClick={() => void handleDeleteExample(ex.id)}
+                              />
                             }
                           />
                         ))}

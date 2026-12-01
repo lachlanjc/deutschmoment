@@ -26,7 +26,11 @@ import { buildHighlightedSegments, type TextSegment } from '../lib/highlight'
 import { MISTAKE_CATEGORY_META, type MistakeCategory } from '../lib/mistakes'
 import { formatDuration } from '../lib/recorder'
 import { tokenizeClickableWords } from '../lib/word-tokens'
-import type { ClientEntry, ClientMistake } from '../server/entries'
+import {
+  deleteMistakeFn,
+  type ClientEntry,
+  type ClientMistake,
+} from '../server/entries'
 import { addMistakeToWordsFn } from '../server/words'
 import { CorrectionsList } from './CorrectionsList'
 import { useDictionary } from './DictionaryContext'
@@ -38,6 +42,7 @@ interface EntryReviewCardProps {
   entry: ClientEntry
   savedTerms: string[]
   onWordSaved?: (terms: string[]) => void
+  onMistakeDeleted?: (entryId: string, mistakeId: string) => void
   onRetryProcessing?: (entryId: string) => Promise<void>
   onDeleteEntry?: (entryId: string) => Promise<void>
   defaultExpanded?: boolean
@@ -156,6 +161,7 @@ export function EntryReviewCard({
   entry,
   savedTerms,
   onWordSaved,
+  onMistakeDeleted,
   onRetryProcessing,
   onDeleteEntry,
   defaultExpanded = true,
@@ -166,7 +172,13 @@ export function EntryReviewCard({
   )
   const [showVerbatim, setShowVerbatim] = useState(true)
   const [addingMistakeId, setAddingMistakeId] = useState<string | null>(null)
+  const [deletingMistakeId, setDeletingMistakeId] = useState<string | null>(
+    null,
+  )
   const [localSavedIds, setLocalSavedIds] = useState<Set<string>>(
+    () => new Set(),
+  )
+  const [localDeletedIds, setLocalDeletedIds] = useState<Set<string>>(
     () => new Set(),
   )
   const [retrying, setRetrying] = useState(false)
@@ -179,6 +191,11 @@ export function EntryReviewCard({
     entry.correctedText ? 'corrected' : 'verbatim',
   )
   const mistakeItemRefs = useRef<Map<string, HTMLLIElement>>(new Map())
+
+  const visibleMistakes = useMemo(
+    () => entry.mistakes.filter((m) => !localDeletedIds.has(m.id)),
+    [entry.mistakes, localDeletedIds],
+  )
 
   const selectMistake = (mistakeId: string, shouldScroll = false) => {
     const nextId = selectedMistakeId === mistakeId ? null : mistakeId
@@ -205,19 +222,23 @@ export function EntryReviewCard({
       entry.correctedText
         ? buildHighlightedSegments(
             entry.correctedText,
-            entry.mistakes,
+            visibleMistakes,
             'correction',
           )
         : [],
-    [entry.correctedText, entry.mistakes],
+    [entry.correctedText, visibleMistakes],
   )
 
   const verbatimSegments = useMemo(
     () =>
       entry.transcript
-        ? buildHighlightedSegments(entry.transcript, entry.mistakes, 'original')
+        ? buildHighlightedSegments(
+            entry.transcript,
+            visibleMistakes,
+            'original',
+          )
         : [],
-    [entry.transcript, entry.mistakes],
+    [entry.transcript, visibleMistakes],
   )
 
   const hasTranscript = Boolean(entry.correctedText || entry.transcript)
@@ -251,6 +272,23 @@ export function EntryReviewCard({
       setActionError(err instanceof Error ? err.message : 'Failed to save word')
     } finally {
       setAddingMistakeId(null)
+    }
+  }
+
+  const handleDeleteMistake = async (mistakeId: string) => {
+    setDeletingMistakeId(mistakeId)
+    setActionError(null)
+    try {
+      await deleteMistakeFn({ data: { mistakeId } })
+      setLocalDeletedIds((prev) => new Set(prev).add(mistakeId))
+      setSelectedMistakeId((prev) => (prev === mistakeId ? null : prev))
+      onMistakeDeleted?.(entry.id, mistakeId)
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Failed to delete correction',
+      )
+    } finally {
+      setDeletingMistakeId(null)
     }
   }
 
@@ -546,20 +584,22 @@ export function EntryReviewCard({
                 </Stack>
               ) : null}
 
-              {entry.mistakes.length > 0 ? (
+              {visibleMistakes.length > 0 ? (
                 <>
                   <Divider />
                   <CorrectionsList
-                    mistakes={entry.mistakes}
+                    mistakes={visibleMistakes}
                     selectedMistakeId={selectedMistakeId}
                     savedSet={savedSet}
                     localSavedIds={localSavedIds}
                     addingMistakeId={addingMistakeId}
+                    deletingMistakeId={deletingMistakeId}
                     mistakeItemRefs={mistakeItemRefs}
                     onSelectMistake={(mistakeId) =>
                       selectMistake(mistakeId, false)
                     }
                     onAddWord={handleAddWord}
+                    onDeleteMistake={handleDeleteMistake}
                   />
                 </>
               ) : entry.status === 'ready' ? (

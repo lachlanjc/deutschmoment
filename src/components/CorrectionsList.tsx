@@ -5,7 +5,7 @@ import { List, ListItem } from '@astryxdesign/core/List'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { colorVars } from '@astryxdesign/core/theme/tokens.stylex'
-import { ArrowRight, Bookmark } from '@saman-icons/react/sharp-outline'
+import { ArrowRight, Bookmark, Trash } from '@saman-icons/react/sharp-outline'
 import { Bookmark as BookmarkFilled } from '@saman-icons/react/sharp-filled'
 import type { RefObject } from 'react'
 import { MISTAKE_CATEGORY_META, isWordAddableCategory } from '../lib/mistakes'
@@ -45,9 +45,11 @@ interface CorrectionsListProps {
   savedSet: Set<string>
   localSavedIds: Set<string>
   addingMistakeId: string | null
+  deletingMistakeId?: string | null
   mistakeItemRefs: RefObject<Map<string, HTMLLIElement>>
   onSelectMistake: (mistakeId: string) => void
   onAddWord: (mistake: ClientMistake) => Promise<void>
+  onDeleteMistake?: (mistakeId: string) => Promise<void>
 }
 
 export function CorrectionsList({
@@ -56,9 +58,11 @@ export function CorrectionsList({
   savedSet,
   localSavedIds,
   addingMistakeId,
+  deletingMistakeId,
   mistakeItemRefs,
   onSelectMistake,
   onAddWord,
+  onDeleteMistake,
 }: CorrectionsListProps) {
   return (
     <Stack gap={2}>
@@ -118,26 +122,46 @@ export function CorrectionsList({
                 </Stack>
               }
               endContent={
-                canAddWord ? (
-                  <IconButton
-                    label={alreadySaved ? 'Saved to words' : 'Add to words'}
-                    tooltip={alreadySaved ? 'Saved to words' : 'Add to words'}
-                    size="sm"
-                    variant="ghost"
-                    icon={
-                      alreadySaved ? (
-                        <BookmarkFilled size={16} />
-                      ) : (
-                        <Bookmark size={16} />
-                      )
-                    }
-                    isDisabled={alreadySaved}
-                    isLoading={addingMistakeId === mistake.id}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      void onAddWord(mistake)
-                    }}
-                  />
+                canAddWord || onDeleteMistake ? (
+                  <Stack direction="horizontal" gap={1} align="center">
+                    {canAddWord ? (
+                      <IconButton
+                        label={alreadySaved ? 'Saved to words' : 'Add to words'}
+                        tooltip={
+                          alreadySaved ? 'Saved to words' : 'Add to words'
+                        }
+                        size="sm"
+                        variant="ghost"
+                        icon={
+                          alreadySaved ? (
+                            <BookmarkFilled size={16} />
+                          ) : (
+                            <Bookmark size={16} />
+                          )
+                        }
+                        isDisabled={alreadySaved}
+                        isLoading={addingMistakeId === mistake.id}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          void onAddWord(mistake)
+                        }}
+                      />
+                    ) : null}
+                    {onDeleteMistake ? (
+                      <IconButton
+                        label="Delete correction"
+                        tooltip="Delete correction"
+                        size="sm"
+                        variant="ghost"
+                        icon={<Trash size={15} />}
+                        isLoading={deletingMistakeId === mistake.id}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          void onDeleteMistake(mistake.id)
+                        }}
+                      />
+                    ) : null}
+                  </Stack>
                 ) : undefined
               }
             />

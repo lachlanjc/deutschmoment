@@ -425,3 +425,23 @@ export const deleteEntryFn = createServerFn({ method: 'POST' })
 
     return { deleted: true }
   })
+
+const MistakeIdSchema = z.object({
+  mistakeId: z.string().min(1),
+})
+
+export const deleteMistakeFn = createServerFn({ method: 'POST' })
+  .validator((input: unknown) => MistakeIdSchema.parse(input))
+  .handler(async ({ data }) => {
+    const user = await requireUser()
+    const db = await getDb()
+    await db
+      .delete(mistakes)
+      .where(
+        and(
+          eq(mistakes.id, data.mistakeId),
+          eq(mistakes.userEmail, user.email),
+        ),
+      )
+    return { deleted: true, mistakeId: data.mistakeId }
+  })

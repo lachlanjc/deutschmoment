@@ -230,6 +230,17 @@ function TodayPage() {
     setSavedTerms((prev) => Array.from(new Set([...prev, ...terms])))
   }
 
+  const handleMistakeDeleted = (entryId: string, mistakeId: string) => {
+    setEntries((prev) =>
+      prev.map((e) =>
+        e.id === entryId
+          ? { ...e, mistakes: e.mistakes.filter((m) => m.id !== mistakeId) }
+          : e,
+      ),
+    )
+    void router.invalidate()
+  }
+
   const formattedToday = new Date(`${todayDate}T12:00:00`).toLocaleDateString(
     undefined,
     {
@@ -305,6 +316,7 @@ function TodayPage() {
               entry={entry}
               savedTerms={savedTerms}
               onWordSaved={handleWordSaved}
+              onMistakeDeleted={handleMistakeDeleted}
               onRetryProcessing={handleRetryEntry}
               onDeleteEntry={handleDeleteEntry}
               defaultExpanded={idx === 0}

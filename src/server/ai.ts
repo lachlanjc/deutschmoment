@@ -52,7 +52,7 @@ export async function transcribeAudio(
           'Transcribe this German speaking journal entry STRICTLY VERBATIM.',
           'CRITICAL RULES:',
           '1. Preserve every grammatical mistake exactly as spoken — do NOT silently fix wrong articles (e.g. "der Haus"), wrong cases, wrong verb conjugations, wrong word order, or wrong tenses.',
-          '2. If the speaker switches to English for a word or phrase, transcribe those English words verbatim as spoken.',
+          '2. If the speaker switches to English for a word or phrase, transcribe those English words verbatim as spoken. However, when a word is a German/English cognate spoken in a German sentence (e.g. "Projekt", "Musik", "Computer"), use German spelling.',
           '3. Add natural punctuation (periods, commas, question marks) and German capitalization where standard, without altering the spoken words or grammar.',
           '4. Output ONLY the verbatim transcript text with no preamble or commentary.',
         ].join('\n'),
