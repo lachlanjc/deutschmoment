@@ -16,10 +16,7 @@ import { Spinner } from '@astryxdesign/core/Spinner'
 import { Stack, StackItem } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
-import {
-  ArrowRotateClockwise,
-  Search,
-} from '@saman-icons/react/sharp-outline'
+import { ArrowRotateClockwise, Search } from '@saman-icons/react/sharp-outline'
 import { SpeakButton } from './SpeakButton'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { stripEnglishGloss, useGermanSpeech } from '../lib/tts'
@@ -99,6 +96,10 @@ export function DictionaryDrawer() {
       setQuery(initialQuery)
       clearInitialQuery()
       void performLookup(initialQuery)
+    } else if (!isOpen) {
+      setQuery('')
+      setResult(null)
+      setError(null)
     }
   }, [clearInitialQuery, initialQuery, isOpen, performLookup])
 
@@ -346,10 +347,7 @@ export function DictionaryDrawer() {
         label="German-English quick dictionary"
         height="tall"
       >
-        <Stack gap={4}>
-          <Heading level={3}>Dictionary</Heading>
-          {drawerContent}
-        </Stack>
+        {drawerContent}
       </BottomSheet>
     )
   }

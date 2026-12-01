@@ -9,11 +9,7 @@ import {
 import { Stack, StackItem } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
-import {
-  ArrowUpRight,
-  Search,
-  Trash,
-} from '@saman-icons/react/sharp-outline'
+import { ArrowUpRight, Search, Trash } from '@saman-icons/react/sharp-outline'
 import { SpeakButton } from './SpeakButton'
 import { useMemo, useState } from 'react'
 import { isWordDue } from '../lib/srs'

@@ -11,6 +11,7 @@ import { Kbd } from '@astryxdesign/core/Kbd'
 import { Stack, StackItem } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import {
+  ArrowRotate,
   Book,
   BookMarked,
   CheckCircle,
@@ -366,11 +367,12 @@ export function FlashcardSession({
         </Stack>
       ) : (
         <Stack direction="horizontal" justify="center">
-          <Button
+          <IconButton
             label="Show answer"
-            variant="primary"
+            tooltip="Reveal answer (Space)"
+            variant="ghost"
             size="lg"
-            endContent={<Kbd keys="Space" />}
+            icon={<ArrowRotate size={20} />}
             onClick={() => setFlippedCardId(currentCard.id)}
           />
         </Stack>

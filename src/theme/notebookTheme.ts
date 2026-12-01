@@ -40,12 +40,5 @@ export const notebookTheme = defineTheme({
         boxShadow: 'none',
       },
     },
-    'empty-state': {
-      base: {
-        description: {
-          textWrap: 'balance',
-        },
-      },
-    },
   },
 })
