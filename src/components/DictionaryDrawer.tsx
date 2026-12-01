@@ -5,6 +5,7 @@ import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
 import { Divider } from '@astryxdesign/core/Divider'
+import { BottomSheet } from '@astryxdesign/core/BottomSheet'
 import { Drawer, DrawerHeader } from '@astryxdesign/core/Drawer'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
@@ -153,18 +154,8 @@ export function DictionaryDrawer() {
     return () => mq.removeEventListener('change', update)
   }, [])
 
-  return (
-    <Drawer
-      isOpen={isOpen}
-      onOpenChange={(open) => {
-        if (!open) closeDrawer()
-      }}
-      side="end"
-      width={isMobile ? undefined : 440}
-      hasScrim={false}
-      label="German-English quick dictionary"
-    >
-      <Layout
+  const drawerContent = (
+    <Layout
         header={
           <DrawerHeader
             title="Dictionary"
@@ -394,6 +385,34 @@ export function DictionaryDrawer() {
           </LayoutContent>
         }
       />
+  )
+
+  if (isMobile) {
+    return (
+      <BottomSheet
+        isOpen={isOpen}
+        onOpenChange={(open) => {
+          if (!open) closeDrawer()
+        }}
+        label="German-English quick dictionary"
+      >
+        {drawerContent}
+      </BottomSheet>
+    )
+  }
+
+  return (
+    <Drawer
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) closeDrawer()
+      }}
+      side="end"
+      width={440}
+      hasScrim={false}
+      label="German-English quick dictionary"
+    >
+      {drawerContent}
     </Drawer>
   )
 }

@@ -417,13 +417,6 @@ function WordsPage() {
           <Text type="supporting">Vocabulary & spaced repetition</Text>
           <Heading level={1}>Words & flashcards</Heading>
         </Stack>
-        <Button
-          label="Look up word"
-          variant="secondary"
-          size="sm"
-          icon={<Book size={15} />}
-          onClick={() => openDrawer()}
-        />
       </Stack>
 
       <TabList

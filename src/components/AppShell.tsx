@@ -8,12 +8,12 @@ import {
 } from '@astryxdesign/core/theme/tokens.stylex'
 import { Link, useRouterState } from '@tanstack/react-router'
 import {
-  BarChart,
   BookMarked,
-  Book,
   CalendarDays,
+  GalleryVerticalEnd,
   Logout,
   Microphone,
+  Search,
 } from '@saman-icons/react/sharp-outline'
 import { useEffect, useState, type ReactNode } from 'react'
 import { getAuthContextFn } from '../server/functions'
@@ -33,13 +33,17 @@ const styles = stylex.create({
     color: colorVars['--color-text-primary'],
   },
   header: {
-    position: 'sticky',
-    top: 0,
-    zIndex: 20,
-    backgroundColor: colorVars['--color-background-surface'],
-    borderBottomWidth: '1px',
-    borderBottomStyle: 'solid',
-    borderBottomColor: colorVars['--color-border'],
+    display: 'none',
+    '@media (min-width: 768px)': {
+      display: 'block',
+      position: 'sticky',
+      top: 0,
+      zIndex: 20,
+      backgroundColor: colorVars['--color-background-surface'],
+      borderBottomWidth: '1px',
+      borderBottomStyle: 'solid',
+      borderBottomColor: colorVars['--color-border'],
+    },
   },
   headerInner: {
     maxWidth: '960px',
@@ -108,7 +112,7 @@ const styles = stylex.create({
     borderTopStyle: 'solid',
     borderTopColor: colorVars['--color-border'],
     display: 'grid',
-    gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+    gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
     paddingBlock: spacingVars['--spacing-1-5'],
     paddingBottom: 'calc(0.375rem + env(safe-area-inset-bottom, 0px))',
     '@media (min-width: 768px)': {
@@ -131,6 +135,27 @@ const styles = stylex.create({
     color: colorVars['--color-text-accent'],
     fontWeight: 600,
   },
+  mobileNavButton: {
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    cursor: 'pointer',
+    fontFamily: 'inherit',
+  },
+  desktopOnly: {
+    display: 'none',
+    '@media (min-width: 768px)': {
+      display: 'inline-flex',
+    },
+  },
+  mobileLogoutWrap: {
+    position: 'absolute',
+    top: spacingVars['--spacing-3'],
+    right: spacingVars['--spacing-4'],
+    zIndex: 20,
+    '@media (min-width: 768px)': {
+      display: 'none',
+    },
+  },
   kbdWrap: {
     display: 'none',
     '@media (min-width: 900px)': {
@@ -139,11 +164,15 @@ const styles = stylex.create({
   },
 })
 
+const InsightsIcon = ({ size }: { size: number }) => (
+  <GalleryVerticalEnd size={size} style={{ transform: 'rotate(180deg)' }} />
+)
+
 const NAV_ITEMS = [
   { to: '/' as const, label: 'Today', icon: Microphone },
   { to: '/journal' as const, label: 'Journal', icon: CalendarDays },
   { to: '/words' as const, label: 'Words', icon: BookMarked },
-  { to: '/insights' as const, label: 'Insights', icon: BarChart },
+  { to: '/insights' as const, label: 'Insights', icon: InsightsIcon },
 ]
 
 function isLocalOrigin(): boolean {
@@ -226,18 +255,20 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div {...stylex.props(styles.accountCluster)}>
-            <Button
-              label="Dictionary"
-              size="sm"
-              variant="secondary"
-              icon={<Book size={15} />}
-              endContent={
-                <span {...stylex.props(styles.kbdWrap)}>
-                  <Kbd keys="mod+k" />
-                </span>
-              }
-              onClick={() => openDrawer()}
-            />
+            <span {...stylex.props(styles.desktopOnly)}>
+              <Button
+                label="Dictionary"
+                size="sm"
+                variant="secondary"
+                icon={<Search size={15} />}
+                endContent={
+                  <span {...stylex.props(styles.kbdWrap)}>
+                    <Kbd keys="mod+k" />
+                  </span>
+                }
+                onClick={() => openDrawer()}
+              />
+            </span>
 
             {identity ? (
               <Button
@@ -261,6 +292,25 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
+      {identity ? (
+        <span {...stylex.props(styles.mobileLogoutWrap)}>
+          <Button
+            label="Sign out"
+            href={identity.isLocalDev ? undefined : '/cdn-cgi/access/logout'}
+            isDisabled={identity.isLocalDev}
+            variant="ghost"
+            size="sm"
+            icon={<Logout size={15} />}
+            isIconOnly
+            tooltip={
+              identity.isLocalDev
+                ? 'Sign out (production only)'
+                : `Sign out ${identity.email}`
+            }
+          />
+        </span>
+      ) : null}
+
       <main {...stylex.props(styles.main)}>{children}</main>
 
       <nav aria-label="Mobile navigation" {...stylex.props(styles.mobileNav)}>
@@ -281,6 +331,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           )
         })}
+        <button
+          type="button"
+          onClick={() => openDrawer()}
+          {...stylex.props(styles.mobileNavItem, styles.mobileNavButton)}
+        >
+          <Search size={20} />
+          <span>Dictionary</span>
+        </button>
       </nav>
     </div>
   )
