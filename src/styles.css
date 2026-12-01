@@ -1,0 +1,48 @@
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+@import '@astryxdesign/theme-neutral/theme.css';
+
+@layer stylex;
+
+@font-face {
+  font-family: 'Oracle Plus';
+  src: url('/fonts/ABCOraclePlusVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Oracle Triple';
+  src: url('/fonts/ABCOracleTripleVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Oracle Triple';
+  src: url('/fonts/ABCOraclePlusVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --font-family-sans:
+    'Oracle Plus', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-family-serif: 'Oracle Triple', Georgia, serif;
+  --font-family-body: var(--font-family-sans);
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: var(--color-background-body);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+}
+
+.astryx-empty-state-description {
+  text-wrap: balance;
+}
