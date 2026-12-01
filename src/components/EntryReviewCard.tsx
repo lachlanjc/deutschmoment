@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
+import { AlertDialog } from '@astryxdesign/core/AlertDialog'
 import { Badge, type BadgeVariant } from '@astryxdesign/core/Badge'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
@@ -234,6 +235,7 @@ export function EntryReviewCard({
   )
   const [retrying, setRetrying] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const [expanded, setExpanded] = useState(defaultExpanded)
   const [isFullViewOpen, setIsFullViewOpen] = useState(false)
@@ -344,7 +346,9 @@ export function EntryReviewCard({
     setActionError(null)
     try {
       await onDeleteEntry(entry.id)
+      setIsDeleteConfirmOpen(false)
     } catch (err) {
+      setIsDeleteConfirmOpen(false)
       setActionError(err instanceof Error ? err.message : 'Delete failed')
       setDeleting(false)
     }
@@ -424,7 +428,7 @@ export function EntryReviewCard({
                   size="sm"
                   icon={<Trash size={15} />}
                   isLoading={deleting}
-                  onClick={() => void handleDelete()}
+                  onClick={() => setIsDeleteConfirmOpen(true)}
                 />
               ) : null}
             </Stack>
@@ -849,6 +853,22 @@ export function EntryReviewCard({
             }
           />
         </Dialog>
+      ) : null}
+
+      {onDeleteEntry ? (
+        <AlertDialog
+          isOpen={isDeleteConfirmOpen}
+          onOpenChange={(open) => {
+            if (!deleting) setIsDeleteConfirmOpen(open)
+          }}
+          title="Delete entry?"
+          description="This permanently removes the recording, transcript, and corrections. Any saved vocabulary words will stay in your list."
+          cancelLabel="Cancel"
+          actionLabel="Delete entry"
+          actionVariant="destructive"
+          isActionLoading={deleting}
+          onAction={() => void handleDelete()}
+        />
       ) : null}
     </>
   )

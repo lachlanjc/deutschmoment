@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
+import { AlertDialog } from '@astryxdesign/core/AlertDialog'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
@@ -166,6 +167,10 @@ function TodayPage() {
   >([])
   const [pendingUrls, setPendingUrls] = useState<Record<string, string>>({})
   const [uploadingId, setUploadingId] = useState<string | null>(null)
+  const [discardTarget, setDiscardTarget] = useState<PendingRecording | null>(
+    null,
+  )
+  const [discarding, setDiscarding] = useState(false)
 
   const [isRecording, setIsRecording] = useState(false)
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
@@ -628,11 +633,7 @@ function TodayPage() {
                       variant="ghost"
                       icon={<Trash size={14} />}
                       isDisabled={isUploading}
-                      onClick={() => {
-                        void deletePendingRecording(pending.id).then(
-                          refreshPending,
-                        )
-                      }}
+                      onClick={() => setDiscardTarget(pending)}
                     />
                   </Stack>
                 }
@@ -689,6 +690,37 @@ function TodayPage() {
           ))}
         </Stack>
       )}
+
+      <AlertDialog
+        isOpen={discardTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !discarding) {
+            setDiscardTarget(null)
+          }
+        }}
+        title="Discard local recording?"
+        description={
+          discardTarget
+            ? `This permanently removes the un-uploaded recording (${formatDuration(discardTarget.durationSeconds)}) from your browser.`
+            : ''
+        }
+        cancelLabel="Cancel"
+        actionLabel="Discard recording"
+        actionVariant="destructive"
+        isActionLoading={discarding}
+        onAction={async () => {
+          if (!discardTarget) return
+          const targetId = discardTarget.id
+          setDiscarding(true)
+          try {
+            await deletePendingRecording(targetId)
+            await refreshPending()
+          } finally {
+            setDiscarding(false)
+            setDiscardTarget(null)
+          }
+        }}
+      />
     </Stack>
   )
 }
