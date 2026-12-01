@@ -119,13 +119,14 @@ export const Route = createFileRoute('/insights')({
   errorComponent: InsightsErrorView,
 })
 
-function InsightsErrorView({ error }: { error: Error }) {
+function InsightsErrorView({ error }: ErrorComponentProps) {
   const router = useRouter()
+  const message = error instanceof Error ? error.message : String(error)
   return (
     <Banner
       status="error"
       title="Could not load insights"
-      description={error.message || 'Failed to load insights'}
+      description={message || 'Failed to load insights'}
       endContent={
         <Button
           label="Reload"

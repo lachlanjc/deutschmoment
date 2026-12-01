@@ -52,13 +52,14 @@ export const Route = createFileRoute('/journal/')({
   errorComponent: JournalErrorView,
 })
 
-function JournalErrorView({ error }: { error: Error }) {
+function JournalErrorView({ error }: ErrorComponentProps) {
   const router = useRouter()
+  const message = error instanceof Error ? error.message : String(error)
   return (
     <Banner
       status="error"
       title="Could not load journal"
-      description={error.message || 'Failed to load journal'}
+      description={message || 'Failed to load journal'}
       endContent={
         <Button
           label="Retry"

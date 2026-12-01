@@ -131,13 +131,14 @@ export const Route = createFileRoute('/')({
   errorComponent: TodayErrorView,
 })
 
-function TodayErrorView({ error }: { error: Error }) {
+function TodayErrorView({ error }: ErrorComponentProps) {
   const router = useRouter()
+  const message = error instanceof Error ? error.message : String(error)
   return (
     <Banner
       status="error"
       title="Could not load today’s entries"
-      description={error.message || 'Failed to load today’s entries'}
+      description={message || 'Failed to load today’s entries'}
       endContent={
         <Button
           label="Reload"

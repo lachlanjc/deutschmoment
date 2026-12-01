@@ -25,9 +25,10 @@ export const Route = createFileRoute('/journal/$entryId')({
   errorComponent: JournalEntryErrorView,
 })
 
-function JournalEntryErrorView({ error }: { error: Error }) {
+function JournalEntryErrorView({ error }: ErrorComponentProps) {
   const router = useRouter()
   const navigate = useNavigate()
+  const message = error instanceof Error ? error.message : String(error)
   return (
     <Stack gap={4}>
       <Button
@@ -40,7 +41,7 @@ function JournalEntryErrorView({ error }: { error: Error }) {
       <Banner
         status="error"
         title="Could not load entry"
-        description={error.message || 'Failed to load entry'}
+        description={message || 'Failed to load entry'}
         endContent={
           <Button
             label="Reload"
@@ -62,12 +63,12 @@ function JournalEntryDetailPage() {
   const navigate = useNavigate()
   const { openDrawer, setCurrentEntryId } = useDictionary()
 
-  const [entry, setEntry] = useState<ClientEntry | null>(loaderData.entry)
-  const [savedTerms, setSavedTerms] = useState<string[]>(loaderData.savedTerms)
+  const [entry, setEntry] = useState<ClientEntry | null>(loaderData?.entry ?? null)
+  const [savedTerms, setSavedTerms] = useState<string[]>(loaderData?.savedTerms ?? [])
 
   useEffect(() => {
-    setEntry(loaderData.entry)
-    setSavedTerms(loaderData.savedTerms)
+    setEntry(loaderData?.entry ?? null)
+    setSavedTerms(loaderData?.savedTerms ?? [])
   }, [loaderData])
 
   useEffect(() => {

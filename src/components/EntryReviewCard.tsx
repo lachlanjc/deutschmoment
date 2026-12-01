@@ -175,7 +175,7 @@ export function badgeVariantForCategory(
     cobalt: 'blue',
     plum: 'purple',
     sage: 'green',
-    stone: 'gray',
+    stone: 'neutral',
   }
   return map[tone]
 }

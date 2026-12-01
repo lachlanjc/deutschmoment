@@ -115,13 +115,14 @@ export const Route = createFileRoute('/words')({
   errorComponent: WordsErrorView,
 })
 
-function WordsErrorView({ error }: { error: Error }) {
+function WordsErrorView({ error }: ErrorComponentProps) {
   const router = useRouter()
+  const message = error instanceof Error ? error.message : String(error)
   return (
     <Banner
       status="error"
       title="Something went wrong"
-      description={error.message || 'Failed to load words'}
+      description={message || 'Failed to load words'}
       endContent={
         <Button
           label="Reload"
