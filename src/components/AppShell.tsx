@@ -15,8 +15,7 @@ import {
   Microphone,
   Search,
 } from '@saman-icons/react/sharp-outline'
-import { useEffect, useState, type ReactNode } from 'react'
-import { getAuthContextFn } from '../server/functions'
+import { type ReactNode } from 'react'
 import { useDictionary } from './DictionaryContext'
 
 interface AccessIdentity {
@@ -175,52 +174,15 @@ const NAV_ITEMS = [
   { to: '/insights' as const, label: 'Insights', icon: InsightsIcon },
 ]
 
-function isLocalOrigin(): boolean {
-  if (import.meta.env.DEV) return true
-  if (typeof window === 'undefined') return false
-  const host = window.location.hostname
-  return host === 'localhost' || host === '127.0.0.1' || host === '[::1]'
-}
-
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  identity,
+  children,
+}: {
+  identity: AccessIdentity | null
+  children: ReactNode
+}) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const { openDrawer } = useDictionary()
-  const [identity, setIdentity] = useState<AccessIdentity | null>(null)
-
-  useEffect(() => {
-    let active = true
-    async function loadIdentity() {
-      let serverUser: AccessIdentity | null = null
-      try {
-        serverUser = await getAuthContextFn()
-        if (active) {
-          setIdentity(serverUser)
-        }
-      } catch {
-        // Ignore and try Cloudflare Access identity endpoint below
-      }
-
-      if (!serverUser?.isLocalDev && !isLocalOrigin()) {
-        try {
-          const res = await fetch('/cdn-cgi/access/get-identity', {
-            credentials: 'same-origin',
-          })
-          if (res.ok) {
-            const json = (await res.json()) as { email?: string }
-            if (json?.email && active) {
-              setIdentity({ email: json.email, isLocalDev: false })
-            }
-          }
-        } catch {
-          // Keep server auth context identity
-        }
-      }
-    }
-    void loadIdentity()
-    return () => {
-      active = false
-    }
-  }, [])
 
   const isRouteActive = (to: string) => {
     if (to === '/') return pathname === '/'

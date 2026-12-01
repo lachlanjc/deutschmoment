@@ -8,10 +8,19 @@ import {
 import { AppShell } from '../components/AppShell'
 import { DictionaryProvider } from '../components/DictionaryContext'
 import { DictionaryDrawer } from '../components/DictionaryDrawer'
+import { getAuthContextFn } from '../server/functions'
 import { notebookTheme } from '../theme/notebookTheme'
 import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
+  loader: async () => {
+    try {
+      const identity = await getAuthContextFn()
+      return { identity }
+    } catch {
+      return { identity: null }
+    }
+  },
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
@@ -44,10 +53,11 @@ export const Route = createRootRoute({
 })
 
 function RootLayout() {
+  const { identity } = Route.useLoaderData()
   return (
     <Theme theme={notebookTheme}>
       <DictionaryProvider>
-        <AppShell>
+        <AppShell identity={identity}>
           <Outlet />
         </AppShell>
         <DictionaryDrawer />
