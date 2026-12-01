@@ -19,6 +19,7 @@ import {
   ArrowRotateClockwise,
   CheckCircle,
   Edit,
+  Target,
 } from '@saman-icons/react/sharp-outline'
 import { SpeakButton } from './SpeakButton'
 import { useMemo, useState, type FormEvent } from 'react'
@@ -246,7 +247,7 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
             <Button
               label="Start 5-sentence drill"
               variant="primary"
-              icon={<Edit size={16} />}
+              icon={<Target size={16} />}
               onClick={() => void startDrill(activeDrillCategory)}
             />
           </Stack>
@@ -261,7 +262,7 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
               <Button
                 label="Generate new drill"
                 variant="primary"
-                icon={<Sparkles size={16} />}
+                icon={<Target size={16} />}
                 onClick={() => void startDrill(drillSession.category)}
               />
               <Button

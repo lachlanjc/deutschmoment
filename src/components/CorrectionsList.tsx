@@ -182,7 +182,7 @@ export function CorrectionsList({
           description="This removes this correction note from the entry."
           actionLabel="Delete correction"
           actionVariant="destructive"
-          onConfirm={() => {
+          onAction={() => {
             if (!pendingDeleteId) return
             const id = pendingDeleteId
             setPendingDeleteId(null)
