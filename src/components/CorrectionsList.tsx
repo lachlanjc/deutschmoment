@@ -12,7 +12,7 @@ import {
 } from '@saman-icons/react/sharp-outline'
 import type { RefObject } from 'react'
 import { MISTAKE_CATEGORY_META, isWordAddableCategory } from '../lib/mistakes'
-import type { ClientMistake } from '../server/functions'
+import type { ClientMistake } from '../server/entries'
 import { badgeVariantForCategory } from './mistakeBadge'
 
 const styles = stylex.create({

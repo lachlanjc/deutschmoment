@@ -31,8 +31,8 @@ import {
   retryEntryProcessingFn,
   transcribeEntryFn,
   type ClientEntry,
-  type WordItem,
-} from '../server/functions'
+} from '../server/entries'
+import type { WordItem } from '../server/words'
 
 export const Route = createFileRoute('/')({
   loader: () => getTodayEntriesFn({ data: { date: getLocalDateString() } }),

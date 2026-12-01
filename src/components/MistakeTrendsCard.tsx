@@ -7,7 +7,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { colorVars, radiusVars } from '@astryxdesign/core/theme/tokens.stylex'
 import { useMemo } from 'react'
 import { MISTAKE_CATEGORY_META, type MistakeCategory } from '../lib/mistakes'
-import type { InsightsData } from '../server/functions'
+import type { InsightsData } from '../server/insights'
 
 const SERIES_COLORS = [
   'var(--color-accent)',

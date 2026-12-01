@@ -26,7 +26,7 @@ import { MistakeTrendsCard } from '../components/MistakeTrendsCard'
 import { badgeVariantForCategory } from '../components/mistakeBadge'
 import { MISTAKE_CATEGORY_META } from '../lib/mistakes'
 import { formatDuration, getLocalDateString } from '../lib/recorder'
-import { getInsightsFn, type InsightsData } from '../server/functions'
+import { getInsightsFn, type InsightsData } from '../server/insights'
 
 const styles = stylex.create({
   statsGrid: {

@@ -11,7 +11,7 @@ import {
 import { ArrowRotateClockwise } from '@saman-icons/react/sharp-outline'
 import { useState } from 'react'
 import { getDailySpeakingPrompt } from '../lib/prompts'
-import type { WordItem } from '../server/functions'
+import type { WordItem } from '../server/words'
 
 const styles = stylex.create({
   promptGerman: {

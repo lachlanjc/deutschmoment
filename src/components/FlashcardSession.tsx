@@ -25,7 +25,7 @@ import {
   type SrsRating,
 } from '../lib/srs'
 import { stripEnglishGloss, useGermanSpeech } from '../lib/tts'
-import type { WordItem } from '../server/functions'
+import type { WordItem } from '../server/words'
 
 const styles = stylex.create({
   flashcardButton: {

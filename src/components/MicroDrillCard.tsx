@@ -21,7 +21,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { checkDrillAnswer, type MicroDrillSession } from '../lib/drill'
 import { MISTAKE_CATEGORY_META, type MistakeCategory } from '../lib/mistakes'
 import { useGermanSpeech } from '../lib/tts'
-import { generateMicroDrillFn, type InsightsData } from '../server/functions'
+import { generateMicroDrillFn, type InsightsData } from '../server/insights'
 import { badgeVariantForCategory } from './mistakeBadge'
 
 const styles = stylex.create({

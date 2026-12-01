@@ -11,7 +11,7 @@ import {
   deleteEntryFn,
   getEntryDetailFn,
   retryEntryProcessingFn,
-} from '../server/functions'
+} from '../server/entries'
 
 export const Route = createFileRoute('/journal/$entryId')({
   loader: ({ params }) => getEntryDetailFn({ data: { entryId: params.entryId } }),

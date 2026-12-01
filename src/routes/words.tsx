@@ -21,7 +21,7 @@ import {
   getWordsFn,
   reviewWordFn,
   type WordItem,
-} from '../server/functions'
+} from '../server/words'
 
 export const Route = createFileRoute('/words')({
   loader: () => getWordsFn(),

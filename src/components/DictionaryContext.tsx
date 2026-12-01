@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import type { WordItem } from '../server/functions'
+import type { WordItem } from '../server/words'
 
 export interface OpenDrawerOptions {
   initialQuery?: string

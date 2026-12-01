@@ -17,7 +17,7 @@ import {
 import { useMemo, useState } from 'react'
 import { isWordDue } from '../lib/srs'
 import { useGermanSpeech } from '../lib/tts'
-import type { WordItem } from '../server/functions'
+import type { WordItem } from '../server/words'
 
 const styles = stylex.create({
   filterRow: {

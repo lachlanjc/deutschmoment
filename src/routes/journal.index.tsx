@@ -1,13 +1,14 @@
 import * as stylex from '@stylexjs/stylex'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
-import { Item, ItemList } from '@astryxdesign/core/Item'
+import { Item } from '@astryxdesign/core/Item'
+import { List } from '@astryxdesign/core/List'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { colorVars, spacingVars } from '@astryxdesign/core/theme/tokens.stylex'
-import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
   CalendarDays,
   ChevronRight,
@@ -18,7 +19,7 @@ import { formatDuration } from '../lib/recorder'
 import {
   getJournalEntriesFn,
   type JournalEntrySummary,
-} from '../server/functions'
+} from '../server/entries'
 
 const styles = stylex.create({
   entryLink: {
@@ -149,7 +150,7 @@ function JournalPage() {
                 </Text>
               </div>
 
-              <ItemList>
+              <List>
                 {dayEntries.map((entry) => (
                   <Item
                     key={entry.id}
@@ -180,7 +181,7 @@ function JournalPage() {
                     endContent={<ChevronRight size={18} />}
                   />
                 ))}
-              </ItemList>
+              </List>
             </Stack>
           ))}
         </Stack>

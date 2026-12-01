@@ -8,7 +8,7 @@ import {
 import { AppShell } from '../components/AppShell'
 import { DictionaryProvider } from '../components/DictionaryContext'
 import { DictionaryDrawer } from '../components/DictionaryDrawer'
-import { getAuthContextFn } from '../server/functions'
+import { getAuthContextFn } from '../server/entries'
 import { notebookTheme } from '../theme/notebookTheme'
 import appCss from '../styles.css?url'
 

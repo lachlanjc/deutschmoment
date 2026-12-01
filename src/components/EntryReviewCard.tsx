@@ -32,11 +32,8 @@ import {
 import { MISTAKE_CATEGORY_META, type MistakeCategory } from '../lib/mistakes'
 import { formatDuration } from '../lib/recorder'
 import { tokenizeClickableWords } from '../lib/word-tokens'
-import {
-  addMistakeToWordsFn,
-  type ClientEntry,
-  type ClientMistake,
-} from '../server/functions'
+import type { ClientEntry, ClientMistake } from '../server/entries'
+import { addMistakeToWordsFn } from '../server/words'
 import { CorrectionsList } from './CorrectionsList'
 import { useDictionary } from './DictionaryContext'
 import {

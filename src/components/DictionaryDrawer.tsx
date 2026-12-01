@@ -17,7 +17,7 @@ import { colorVars, spacingVars } from '@astryxdesign/core/theme/tokens.stylex'
 import { ArrowRotateClockwise, Search, VolumeUp } from '@saman-icons/react/sharp-outline'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { stripEnglishGloss, useGermanSpeech } from '../lib/tts'
-import { lookupWordFn, type WordItem } from '../server/functions'
+import { lookupWordFn, type WordItem } from '../server/words'
 import { useDictionary } from './DictionaryContext'
 
 const styles = stylex.create({
