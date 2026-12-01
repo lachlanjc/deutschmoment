@@ -298,7 +298,11 @@ const MicroDrillResponseSchema = z.object({
 
 export async function generateMicroDrillWithAi(
   category: MistakeCategory,
-  examples: Array<{ original: string; correction: string; explanation: string }>,
+  examples: Array<{
+    original: string
+    correction: string
+    explanation: string
+  }>,
 ): Promise<MicroDrillItem[]> {
   const ai = await getAiClient()
   const meta = MISTAKE_CATEGORY_META[category]

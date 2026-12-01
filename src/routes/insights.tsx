@@ -304,7 +304,10 @@ function InsightsPage() {
                       }
                       description={word.partOfSpeech}
                       endContent={
-                        <Badge variant="neutral" label={`${word.lookupCount}×`} />
+                        <Badge
+                          variant="neutral"
+                          label={`${word.lookupCount}×`}
+                        />
                       }
                     />
                   ))}

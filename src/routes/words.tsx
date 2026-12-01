@@ -6,11 +6,7 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Tab, TabList } from '@astryxdesign/core/TabList'
 import { Text } from '@astryxdesign/core/Text'
 import { ArrowRotateClockwise } from '@saman-icons/react/sharp-outline'
-import {
-  createFileRoute,
-  useNavigate,
-  useRouter,
-} from '@tanstack/react-router'
+import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDictionary } from '../components/DictionaryContext'
 import { FlashcardSession } from '../components/FlashcardSession'
@@ -89,11 +85,7 @@ function WordsPage() {
           const rest = prev.slice(1)
           if (rating === 'again') {
             const insertAt = Math.min(2, rest.length)
-            return [
-              ...rest.slice(0, insertAt),
-              wordId,
-              ...rest.slice(insertAt),
-            ]
+            return [...rest.slice(0, insertAt), wordId, ...rest.slice(insertAt)]
           }
           return rest
         })
@@ -144,12 +136,7 @@ function WordsPage() {
           value="flashcards"
           label="Flashcards"
           panelId="words-panel-flashcards"
-          endContent={
-            <Badge
-              variant={dueCount > 0 ? 'warning' : 'success'}
-              label={dueCount}
-            />
-          }
+          endContent={<Badge variant="neutral" label={dueCount} />}
         />
         <Tab
           value="words"

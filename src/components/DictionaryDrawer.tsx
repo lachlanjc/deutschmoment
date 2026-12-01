@@ -55,8 +55,12 @@ export function DictionaryDrawer() {
     isNew: boolean
     fromCache: boolean
   } | null>(null)
-  const { isSupported: ttsSupported, speakingText, speak, stop } =
-    useGermanSpeech()
+  const {
+    isSupported: ttsSupported,
+    speakingText,
+    speak,
+    stop,
+  } = useGermanSpeech()
 
   useEffect(() => {
     if (!isOpen) stop()
@@ -122,26 +126,25 @@ export function DictionaryDrawer() {
       header={
         <DrawerHeader
           title="Dictionary"
-          subtitle="English or German"
           onOpenChange={(open) => {
             if (!open) closeDrawer()
           }}
-          hasDivider
         />
       }
       content={
         <LayoutContent isScrollable>
           <Stack gap={4}>
             <form onSubmit={handleSubmit}>
-              <Stack gap={3}>
+              <Stack gap={3} paddingBlockStart={3}>
                 <Stack direction="horizontal" gap={2} align="end">
                   <StackItem size="fill">
                     <TextInput
-                      label="Word or phrase"
+                      label="English or German"
                       placeholder="e.g. conversation, trotzdem, versprechen"
                       value={query}
                       onChange={setQuery}
                       startIcon={<Search size={16} />}
+                      size="lg"
                       hasClear
                       hasAutoFocus
                     />
@@ -149,6 +152,7 @@ export function DictionaryDrawer() {
                   <Button
                     type="submit"
                     label="Look up"
+                    size="lg"
                     variant="primary"
                     isLoading={loading}
                     isDisabled={!query.trim()}
@@ -251,7 +255,7 @@ export function DictionaryDrawer() {
                     </Stack>
                   </Stack>
 
-                  <MetadataList orientation="horizontal">
+                  <MetadataList orientation="vertical">
                     <MetadataListItem label="Part of speech">
                       {result.word.partOfSpeech}
                     </MetadataListItem>
@@ -268,7 +272,7 @@ export function DictionaryDrawer() {
                         {result.word.verbForms}
                       </MetadataListItem>
                     ) : null}
-                    <MetadataListItem label="Saved">
+                    <MetadataListItem label="History">
                       {result.isNew
                         ? 'Added to words'
                         : `${result.word.lookupCount}× looked up`}

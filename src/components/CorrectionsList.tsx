@@ -5,20 +5,15 @@ import { List, ListItem } from '@astryxdesign/core/List'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { colorVars } from '@astryxdesign/core/theme/tokens.stylex'
-import {
-  ArrowRight,
-  BookMarked,
-  Bookmark,
-} from '@saman-icons/react/sharp-outline'
+import { ArrowRight, Bookmark } from '@saman-icons/react/sharp-outline'
+import { Bookmark as BookmarkFilled } from '@saman-icons/react/sharp-filled'
 import type { RefObject } from 'react'
 import { MISTAKE_CATEGORY_META, isWordAddableCategory } from '../lib/mistakes'
 import type { ClientMistake } from '../server/entries'
 import { badgeVariantForCategory } from './mistakeBadge'
 
 const styles = stylex.create({
-  mistakeListItem: {
-    borderRadius: 0,
-  },
+  mistakeListItem: {},
   mistakeOriginal: {
     textDecoration: 'line-through',
     color: colorVars['--color-text-error'],
@@ -128,12 +123,12 @@ export function CorrectionsList({
                     label={alreadySaved ? 'Saved to words' : 'Add to words'}
                     tooltip={alreadySaved ? 'Saved to words' : 'Add to words'}
                     size="sm"
-                    variant={alreadySaved ? 'ghost' : 'secondary'}
+                    variant="ghost"
                     icon={
                       alreadySaved ? (
-                        <BookMarked size={15} />
+                        <BookmarkFilled size={16} />
                       ) : (
-                        <Bookmark size={15} />
+                        <Bookmark size={16} />
                       )
                     }
                     isDisabled={alreadySaved}

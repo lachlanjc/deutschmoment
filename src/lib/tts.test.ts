@@ -9,9 +9,9 @@ describe('stripEnglishGloss', () => {
   })
 
   it('preserves mid-sentence parenthetical text when no trailing gloss exists', () => {
-    expect(
-      stripEnglishGloss('Er fährt morgen (am Freitag) nach Berlin.'),
-    ).toBe('Er fährt morgen (am Freitag) nach Berlin.')
+    expect(stripEnglishGloss('Er fährt morgen (am Freitag) nach Berlin.')).toBe(
+      'Er fährt morgen (am Freitag) nach Berlin.',
+    )
   })
 
   it('handles empty or plain strings', () => {

@@ -18,7 +18,9 @@ export default defineConfig({
   out: './drizzle',
   dialect: 'turso',
   dbCredentials: {
-    url: cleanEnv(process.env.TURSO_DATABASE_URL ?? process.env.DATABASE_URL) ?? '',
+    url:
+      cleanEnv(process.env.TURSO_DATABASE_URL ?? process.env.DATABASE_URL) ??
+      '',
     authToken: cleanEnv(
       process.env.TURSO_AUTH_TOKEN ?? process.env.DATABASE_AUTH_TOKEN,
     ),

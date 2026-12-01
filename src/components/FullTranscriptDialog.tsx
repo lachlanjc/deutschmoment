@@ -191,11 +191,7 @@ export function FullTranscriptDialog({
                         Corrected
                       </Text>
                       <div {...stylex.props(styles.fullViewProse)}>
-                        {renderClickableText(
-                          correctedText,
-                          'full-sbs-c',
-                          true,
-                        )}
+                        {renderClickableText(correctedText, 'full-sbs-c', true)}
                       </div>
                     </Stack>
                     <Stack gap={2}>

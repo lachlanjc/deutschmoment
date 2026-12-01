@@ -58,7 +58,8 @@ export function MistakeTrendsCard({
   }, [topTrendCategories, weeklyTrends])
 
   const maxCategoryCount = useMemo(
-    () => (categoryTotals.length === 0 ? 1 : Math.max(1, categoryTotals[0].count)),
+    () =>
+      categoryTotals.length === 0 ? 1 : Math.max(1, categoryTotals[0].count),
     [categoryTotals],
   )
 
@@ -75,12 +76,7 @@ export function MistakeTrendsCard({
           <Heading level={2}>Mistake types over time</Heading>
           <Stack direction="horizontal" gap={3} wrap="wrap">
             {topTrendCategories.map((cat, idx) => (
-              <Stack
-                key={cat}
-                direction="horizontal"
-                gap={1.5}
-                align="center"
-              >
+              <Stack key={cat} direction="horizontal" gap={1.5} align="center">
                 <span
                   {...stylex.props(styles.legendSwatch)}
                   style={{
@@ -144,8 +140,8 @@ export function MistakeTrendsCard({
                         opacity={count === 0 ? 0.2 : 0.92}
                       >
                         <title>
-                          {bucket.weekLabel} · {MISTAKE_CATEGORY_META[cat].label}:{' '}
-                          {count}
+                          {bucket.weekLabel} ·{' '}
+                          {MISTAKE_CATEGORY_META[cat].label}: {count}
                         </title>
                       </rect>
                     )

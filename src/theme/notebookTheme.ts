@@ -7,7 +7,7 @@ export const notebookTheme = defineTheme({
   extends: neutralTheme,
   icons: samanIconRegistry,
   typography: {
-    // scale: { base: 15, ratio: 1.18 },
+    scale: { base: 15, ratio: 1.333 },
     body: {
       family: 'Oracle Plus',
       fallbacks:
@@ -19,21 +19,32 @@ export const notebookTheme = defineTheme({
       weights: { 1: 'semibold', 2: 'semibold', 3: 'semibold', 4: 'semibold' },
     },
     code: {
-      family: '"JetBrains Mono"',
+      family: 'ui-monospace',
       fallbacks: '"SF Mono", Monaco, Consolas, monospace',
     },
   },
-  motion: { fast: 130, medium: 280, slow: 650, ratio: 0.75 },
+  radius: { base: 0, multiplier: 0 },
+  motion: { fast: 90, medium: 180, ratio: 0.75 },
   tokens: {
-    // Rounded notebook feel
-    '--radius-inner': '0px',
-    '--radius-element': '0px',
-    '--radius-container': '2px',
+    '--color-accent': ['#E30613', '#FF2A2A'],
+    '--color-on-accent': ['#FFFFFF', '#FFFFFF'],
+    '--color-background-body': ['#FFFFFF', '#0A0A0A'],
+    '--color-background-surface': ['#FFFFFF', '#0A0A0A'],
+    '--color-background-card': ['#FFFFFF', '#0A0A0A'],
+    '--color-background-muted': ['#F2F2F2', '#1A1A1A'],
+    '--color-text-primary': ['#000000', '#FFFFFF'],
   },
   components: {
     card: {
       base: {
-        padding: 'var(--spacing-5)',
+        boxShadow: 'none',
+      },
+    },
+    'empty-state': {
+      base: {
+        description: {
+          textWrap: 'balance',
+        },
       },
     },
   },

@@ -24,7 +24,10 @@ const SAMPLE_WORDS = [
 
 describe('buildLookupCandidates', () => {
   it('strips German articles and English infinitive markers', () => {
-    expect(buildLookupCandidates('das Wörterbuch')).toEqual(['das wörterbuch', 'wörterbuch'])
+    expect(buildLookupCandidates('das Wörterbuch')).toEqual([
+      'das wörterbuch',
+      'wörterbuch',
+    ])
     expect(buildLookupCandidates('to bake')).toEqual(['to bake', 'bake'])
     expect(buildLookupCandidates('  Haus  ')).toEqual(['haus'])
   })
@@ -34,7 +37,9 @@ describe('findCachedWordMatch', () => {
   it('matches German queries with or without articles and preserves umlauts', () => {
     expect(findCachedWordMatch(SAMPLE_WORDS, 'Wörterbuch')?.id).toBe('1')
     expect(findCachedWordMatch(SAMPLE_WORDS, 'das Wörterbuch')?.id).toBe('1')
-    expect(findCachedWordMatch(SAMPLE_WORDS, 'Die Geschwindigkeit')?.id).toBe('3')
+    expect(findCachedWordMatch(SAMPLE_WORDS, 'Die Geschwindigkeit')?.id).toBe(
+      '3',
+    )
   })
 
   it('matches English queries with or without "to"', () => {

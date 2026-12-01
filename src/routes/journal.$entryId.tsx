@@ -14,7 +14,8 @@ import {
 } from '../server/entries'
 
 export const Route = createFileRoute('/journal/$entryId')({
-  loader: ({ params }) => getEntryDetailFn({ data: { entryId: params.entryId } }),
+  loader: ({ params }) =>
+    getEntryDetailFn({ data: { entryId: params.entryId } }),
   component: JournalEntryDetailPage,
 })
 
@@ -70,14 +71,6 @@ function JournalEntryDetailPage() {
           size="sm"
           icon={<ArrowLeft size={15} />}
           onClick={() => void navigate({ to: '/journal' })}
-        />
-
-        <Button
-          label="Look up word"
-          variant="secondary"
-          size="sm"
-          icon={<Book size={15} />}
-          onClick={() => openDrawer({ entryId })}
         />
       </Stack>
 

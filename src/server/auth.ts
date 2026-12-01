@@ -98,7 +98,7 @@ export async function requireUser(
   const host = headers.get('host') || headers.get('x-forwarded-host')
   if (isLocalhostHost(host) || import.meta.env?.DEV) {
     return {
-      email: (env.DEV_USER_EMAIL ?? 'local@deutschmoment.dev').toLowerCase(),
+      email: (env.DEV_USER_EMAIL ?? 'noodles@lachlanjc.com').toLowerCase(),
       isLocalDev: true,
     }
   }

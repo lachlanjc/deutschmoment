@@ -106,7 +106,9 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
       setDrillCompleted(false)
     } catch (err) {
       setDrillError(
-        err instanceof Error ? err.message : 'Failed to generate practice drill',
+        err instanceof Error
+          ? err.message
+          : 'Failed to generate practice drill',
       )
     } finally {
       setDrillLoading(false)

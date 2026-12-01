@@ -10,7 +10,7 @@
   "r2_buckets": [
     {
       "binding": "RECORDINGS",
-      "bucket_name": "deutschmoment"
+      "bucket_name": "deutschmoment",
     },
   ],
 }

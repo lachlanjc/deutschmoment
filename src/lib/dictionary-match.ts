@@ -14,7 +14,9 @@ export function buildLookupCandidates(query: string): string[] {
 
   const candidates = new Set<string>([trimmed])
 
-  const withoutArticle = trimmed.replace(/^(der|die|das|ein|eine|einen|einem|einer)\s+/i, '').trim()
+  const withoutArticle = trimmed
+    .replace(/^(der|die|das|ein|eine|einen|einem|einer)\s+/i, '')
+    .trim()
   if (withoutArticle) candidates.add(withoutArticle)
 
   const withoutInfinitive = trimmed.replace(/^to\s+/i, '').trim()
@@ -47,7 +49,10 @@ export function findCachedWordMatch<T extends CacheMatchableWord>(
   for (const row of rows) {
     const germanLower = row.german.trim().toLowerCase()
     const germanBare = germanLower.replace(/^(der|die|das)\s+/i, '').trim()
-    if (candidateSet.has(germanLower) || (germanBare && candidateSet.has(germanBare))) {
+    if (
+      candidateSet.has(germanLower) ||
+      (germanBare && candidateSet.has(germanBare))
+    ) {
       return row
     }
   }
@@ -55,7 +60,10 @@ export function findCachedWordMatch<T extends CacheMatchableWord>(
   for (const row of rows) {
     const englishLower = row.english.trim().toLowerCase()
     const englishBare = englishLower.replace(/^to\s+/i, '').trim()
-    if (candidateSet.has(englishLower) || (englishBare && candidateSet.has(englishBare))) {
+    if (
+      candidateSet.has(englishLower) ||
+      (englishBare && candidateSet.has(englishBare))
+    ) {
       return row
     }
   }

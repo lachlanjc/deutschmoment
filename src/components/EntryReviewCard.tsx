@@ -22,10 +22,7 @@ import {
   Trash,
 } from '@saman-icons/react/sharp-outline'
 import { useMemo, useRef, useState } from 'react'
-import {
-  buildHighlightedSegments,
-  type TextSegment,
-} from '../lib/highlight'
+import { buildHighlightedSegments, type TextSegment } from '../lib/highlight'
 import { MISTAKE_CATEGORY_META, type MistakeCategory } from '../lib/mistakes'
 import { formatDuration } from '../lib/recorder'
 import { tokenizeClickableWords } from '../lib/word-tokens'
@@ -33,10 +30,7 @@ import type { ClientEntry, ClientMistake } from '../server/entries'
 import { addMistakeToWordsFn } from '../server/words'
 import { CorrectionsList } from './CorrectionsList'
 import { useDictionary } from './DictionaryContext'
-import {
-  FullTranscriptDialog,
-  type FullViewTab,
-} from './FullTranscriptDialog'
+import { FullTranscriptDialog, type FullViewTab } from './FullTranscriptDialog'
 
 export { badgeVariantForCategory } from './mistakeBadge'
 

@@ -18,7 +18,8 @@ export const DAILY_SPEAKING_PROMPTS: ReadonlyArray<DailySpeakingPrompt> = [
       'What are you working on right now, and what went well or felt tricky?',
   },
   {
-    german: 'Was hast du heute gegessen oder gekocht? Würdest du es wieder machen?',
+    german:
+      'Was hast du heute gegessen oder gekocht? Würdest du es wieder machen?',
     english:
       'What did you eat or cook today? Would you make or order it again?',
   },
@@ -55,23 +56,28 @@ export const DAILY_SPEAKING_PROMPTS: ReadonlyArray<DailySpeakingPrompt> = [
     english: 'What is on your schedule tomorrow, and how are you preparing?',
   },
   {
-    german: 'Beschreibe ein Buch, einen Artikel oder ein Video von dieser Woche.',
+    german:
+      'Beschreibe ein Buch, einen Artikel oder ein Video von dieser Woche.',
     english: 'Describe a book, article, or video from this week.',
   },
   {
-    german: 'Wenn du heute noch zwei freie Stunden hättest, was würdest du tun?',
+    german:
+      'Wenn du heute noch zwei freie Stunden hättest, was würdest du tun?',
     english: 'If you had two extra free hours today, what would you do?',
   },
   {
-    german: 'Wofür bist du heute dankbar, auch wenn es nur eine Kleinigkeit ist?',
+    german:
+      'Wofür bist du heute dankbar, auch wenn es nur eine Kleinigkeit ist?',
     english: 'What are you grateful for today, even if it is something small?',
   },
   {
-    german: 'Welches deutsche Wort oder welche Redewendung fällt dir noch schwer?',
+    german:
+      'Welches deutsche Wort oder welche Redewendung fällt dir noch schwer?',
     english: 'Which German word or expression still trips you up?',
   },
   {
-    german: 'Erzähl von einem typischen Wochenende, so wie du es am liebsten magst.',
+    german:
+      'Erzähl von einem typischen Wochenende, so wie du es am liebsten magst.',
     english: 'Describe your favorite kind of typical weekend.',
   },
   {

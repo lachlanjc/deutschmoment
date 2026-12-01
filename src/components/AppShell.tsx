@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex'
 import { Button } from '@astryxdesign/core/Button'
 import { Kbd } from '@astryxdesign/core/Kbd'
+import { TopNav, TopNavItem } from '@astryxdesign/core/TopNav'
 import {
   colorVars,
   radiusVars,
@@ -193,64 +194,59 @@ export function AppShell({
     <div {...stylex.props(styles.shell)}>
       <header {...stylex.props(styles.header)}>
         <div {...stylex.props(styles.headerInner)}>
-          <nav
-            aria-label="Primary navigation"
-            {...stylex.props(styles.desktopNav)}
+          <TopNav
+            label="Primary navigation"
+            endContent={
+              <div {...stylex.props(styles.accountCluster)}>
+                <span {...stylex.props(styles.desktopOnly)}>
+                  <Button
+                    label="Dictionary"
+                    size="sm"
+                    variant="secondary"
+                    icon={<Search size={15} />}
+                    endContent={
+                      <span {...stylex.props(styles.kbdWrap)}>
+                        <Kbd keys="mod+k" />
+                      </span>
+                    }
+                    onClick={() => openDrawer()}
+                  />
+                </span>
+
+                {identity ? (
+                  <Button
+                    label="Sign out"
+                    href={
+                      identity.isLocalDev ? undefined : '/cdn-cgi/access/logout'
+                    }
+                    isDisabled={identity.isLocalDev}
+                    variant="ghost"
+                    size="sm"
+                    icon={<Logout size={15} />}
+                    isIconOnly
+                    tooltip={
+                      identity.isLocalDev
+                        ? 'Sign out (production only)'
+                        : `Sign out ${identity.email}`
+                    }
+                  />
+                ) : null}
+              </div>
+            }
           >
             {NAV_ITEMS.map((item) => {
               const IconComp = item.icon
-              const active = isRouteActive(item.to)
               return (
-                <Link
+                <TopNavItem
                   key={item.to}
-                  to={item.to}
-                  {...stylex.props(
-                    styles.navLink,
-                    active && styles.navLinkActive,
-                  )}
-                >
-                  <IconComp size={16} />
-                  <span>{item.label}</span>
-                </Link>
+                  label={item.label}
+                  href={item.to}
+                  isSelected={isRouteActive(item.to)}
+                  icon={<IconComp size={16} />}
+                />
               )
             })}
-          </nav>
-
-          <div {...stylex.props(styles.accountCluster)}>
-            <span {...stylex.props(styles.desktopOnly)}>
-              <Button
-                label="Dictionary"
-                size="sm"
-                variant="secondary"
-                icon={<Search size={15} />}
-                endContent={
-                  <span {...stylex.props(styles.kbdWrap)}>
-                    <Kbd keys="mod+k" />
-                  </span>
-                }
-                onClick={() => openDrawer()}
-              />
-            </span>
-
-            {identity ? (
-              <Button
-                label="Sign out"
-                href={
-                  identity.isLocalDev ? undefined : '/cdn-cgi/access/logout'
-                }
-                isDisabled={identity.isLocalDev}
-                variant="ghost"
-                size="sm"
-                icon={<Logout size={15} />}
-                isIconOnly
-                tooltip={
-                  identity.isLocalDev
-                    ? 'Sign out (production only)'
-                    : `Sign out ${identity.email}`
-                }
-              />
-            ) : null}
-          </div>
+          </TopNav>
         </div>
       </header>
 

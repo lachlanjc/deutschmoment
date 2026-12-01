@@ -1,0 +1,5 @@
+[fmt]
+printWidth = 80
+semi = false
+singleQuote = true
+ignorePatterns = ["drizzle/meta/", "worker-configuration.d.ts"]

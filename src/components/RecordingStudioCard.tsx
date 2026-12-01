@@ -417,8 +417,8 @@ export function RecordingStudioCard({
                 align="center"
                 gap={2}
               >
-                <Text type="label" color="secondary">
-                  Speaking prompt
+                <Text type="label" color="supporting">
+                  Prompt
                 </Text>
                 <IconButton
                   label="Another prompt"
