@@ -1,18 +1,14 @@
 import * as stylex from '@stylexjs/stylex'
 import { AlertDialog } from '@astryxdesign/core/AlertDialog'
-import { Badge, type BadgeVariant } from '@astryxdesign/core/Badge'
+import { Badge } from '@astryxdesign/core/Badge'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
-import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
 import { Divider } from '@astryxdesign/core/Divider'
 import { Heading } from '@astryxdesign/core/Heading'
 import { IconButton } from '@astryxdesign/core/IconButton'
-import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
-import { List, ListItem } from '@astryxdesign/core/List'
 import { Spinner } from '@astryxdesign/core/Spinner'
 import { Stack } from '@astryxdesign/core/Stack'
-import { Tab, TabList } from '@astryxdesign/core/TabList'
 import { Text } from '@astryxdesign/core/Text'
 import {
   colorVars,
@@ -20,12 +16,7 @@ import {
   spacingVars,
 } from '@astryxdesign/core/theme/tokens.stylex'
 import {
-  ArrowRight,
-  BookMarked,
-  Bookmark,
-  Check,
   CheckCircle,
-  Copy,
   Expand,
   EyeOpen,
   EyeSlash,
@@ -35,20 +26,22 @@ import {
 } from '@saman-icons/react/sharp-outline'
 import { useMemo, useRef, useState } from 'react'
 import { buildHighlightedSegments } from '../lib/highlight'
-import {
-  MISTAKE_CATEGORY_META,
-  isWordAddableCategory,
-  type MistakeCategory,
-  type MistakeTone,
-} from '../lib/mistakes'
+import { MISTAKE_CATEGORY_META, type MistakeCategory } from '../lib/mistakes'
 import { formatDuration } from '../lib/recorder'
 import { tokenizeClickableWords } from '../lib/word-tokens'
-import { useDictionary } from './DictionaryContext'
 import {
   addMistakeToWordsFn,
   type ClientEntry,
   type ClientMistake,
 } from '../server/functions'
+import { CorrectionsList } from './CorrectionsList'
+import { useDictionary } from './DictionaryContext'
+import {
+  FullTranscriptDialog,
+  type FullViewTab,
+} from './FullTranscriptDialog'
+
+export { badgeVariantForCategory } from './mistakeBadge'
 
 interface EntryReviewCardProps {
   entry: ClientEntry
@@ -58,8 +51,6 @@ interface EntryReviewCardProps {
   onDeleteEntry?: (entryId: string) => Promise<void>
   defaultExpanded?: boolean
 }
-
-type FullViewTab = 'corrected' | 'verbatim' | 'side-by-side'
 
 const styles = stylex.create({
   prose: {
@@ -75,7 +66,7 @@ const styles = stylex.create({
     lineHeight: 1.65,
     color: colorVars['--color-text-secondary'],
     whiteSpace: 'pre-wrap',
-    padding: spacingVars['--spacing-3'],
+    paddingBlock: spacingVars['--spacing-3'],
     borderRadius: radiusVars['--radius-element'],
     backgroundColor: colorVars['--color-background-muted'],
   },
@@ -146,64 +137,7 @@ const styles = stylex.create({
     outlineColor: colorVars['--color-accent'],
     outlineOffset: '1px',
   },
-  mistakeListItem: {
-    borderRadius: 0,
-  },
-  mistakeOriginal: {
-    textDecoration: 'line-through',
-    color: colorVars['--color-text-error'],
-    fontFamily: 'var(--font-family-serif)',
-    fontSize: '1.05rem',
-  },
-  mistakeCorrection: {
-    fontWeight: 600,
-    color: colorVars['--color-text-success'],
-    fontFamily: 'var(--font-family-serif)',
-    fontSize: '1.05rem',
-  },
-  fullViewContainer: {
-    maxWidth: '68ch',
-    marginInline: 'auto',
-    width: '100%',
-    paddingBlock: spacingVars['--spacing-4'],
-  },
-  fullViewWideContainer: {
-    maxWidth: '1040px',
-    marginInline: 'auto',
-    width: '100%',
-    paddingBlock: spacingVars['--spacing-4'],
-  },
-  fullViewProse: {
-    fontFamily: 'var(--font-family-serif)',
-    fontSize: '1.3rem',
-    lineHeight: 1.8,
-    color: colorVars['--color-text-primary'],
-    whiteSpace: 'pre-wrap',
-  },
-  sideBySideGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr)',
-    gap: spacingVars['--spacing-6'],
-    '@media (min-width: 768px)': {
-      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-    },
-  },
 })
-
-export function badgeVariantForCategory(
-  category: MistakeCategory,
-): BadgeVariant {
-  const tone = MISTAKE_CATEGORY_META[category].tone
-  const map: Record<MistakeTone, BadgeVariant> = {
-    terracotta: 'red',
-    ochre: 'yellow',
-    cobalt: 'blue',
-    plum: 'purple',
-    sage: 'green',
-    stone: 'neutral',
-  }
-  return map[tone]
-}
 
 function highlightStyleForCategory(category: MistakeCategory) {
   const tone = MISTAKE_CATEGORY_META[category].tone
@@ -230,17 +164,6 @@ function formatEntryTime(timestamp: number): string {
   })
 }
 
-function isMistakeSaved(
-  mistake: ClientMistake,
-  savedSet: Set<string>,
-): boolean {
-  const target = mistake.correction.trim().toLowerCase()
-  const bare = target
-    .replace(/^(der|die|das|ein|eine|einen|einem|einer)\s+/i, '')
-    .trim()
-  return savedSet.has(target) || (bare.length > 0 && savedSet.has(bare))
-}
-
 export function EntryReviewCard({
   entry,
   savedTerms,
@@ -264,10 +187,9 @@ export function EntryReviewCard({
   const [actionError, setActionError] = useState<string | null>(null)
   const [expanded, setExpanded] = useState(defaultExpanded)
   const [isFullViewOpen, setIsFullViewOpen] = useState(false)
-  const [fullViewTab, setFullViewTab] = useState<FullViewTab>(
+  const [fullViewInitialTab, setFullViewInitialTab] = useState<FullViewTab>(
     entry.correctedText ? 'corrected' : 'verbatim',
   )
-  const [copiedFullView, setCopiedFullView] = useState(false)
   const mistakeItemRefs = useRef<Map<string, HTMLLIElement>>(new Map())
 
   const selectMistake = (mistakeId: string, shouldScroll = false) => {
@@ -320,32 +242,8 @@ export function EntryReviewCard({
         : entry.transcript
           ? 'verbatim'
           : 'corrected')
-    setFullViewTab(resolvedTab)
-    setCopiedFullView(false)
+    setFullViewInitialTab(resolvedTab)
     setIsFullViewOpen(true)
-  }
-
-  const handleCopyFullTranscript = async () => {
-    let textToCopy = ''
-    if (fullViewTab === 'corrected') {
-      textToCopy = entry.correctedText ?? entry.transcript ?? ''
-    } else if (fullViewTab === 'verbatim') {
-      textToCopy = entry.transcript ?? entry.correctedText ?? ''
-    } else {
-      const parts: string[] = []
-      if (entry.correctedText) parts.push(`Corrected:\n${entry.correctedText}`)
-      if (entry.transcript) parts.push(`Verbatim:\n${entry.transcript}`)
-      textToCopy = parts.join('\n\n')
-    }
-    if (!textToCopy || typeof navigator === 'undefined' || !navigator.clipboard)
-      return
-    try {
-      await navigator.clipboard.writeText(textToCopy)
-      setCopiedFullView(true)
-      window.setTimeout(() => setCopiedFullView(false), 1800)
-    } catch {
-      // Clipboard unavailable
-    }
   }
 
   const handleAddWord = async (mistake: ClientMistake) => {
@@ -702,107 +600,18 @@ export function EntryReviewCard({
               {entry.mistakes.length > 0 ? (
                 <>
                   <Divider />
-                  <Stack gap={2}>
-                    <Stack direction="horizontal" gap={2} align="center">
-                      <Text type="label" color="secondary">
-                        Corrections
-                      </Text>
-                      <Badge variant="neutral" label={entry.mistakes.length} />
-                    </Stack>
-
-                    <List hasDividers edge="flush" density="spacious">
-                      {entry.mistakes.map((mistake) => {
-                        const meta = MISTAKE_CATEGORY_META[mistake.category]
-                        const canAddWord = isWordAddableCategory(
-                          mistake.category,
-                        )
-                        const alreadySaved =
-                          localSavedIds.has(mistake.id) ||
-                          isMistakeSaved(mistake, savedSet)
-                        const isFocused = selectedMistakeId === mistake.id
-
-                        return (
-                          <ListItem
-                            key={mistake.id}
-                            itemKey={mistake.id}
-                            ref={(el) => {
-                              if (el) {
-                                mistakeItemRefs.current.set(mistake.id, el)
-                              } else {
-                                mistakeItemRefs.current.delete(mistake.id)
-                              }
-                            }}
-                            align="first-line"
-                            isSelected={isFocused}
-                            onClick={() => selectMistake(mistake.id, false)}
-                            xstyle={styles.mistakeListItem}
-                            label={
-                              <Stack gap={1.5} align="start">
-                                <Badge
-                                  variant={badgeVariantForCategory(
-                                    mistake.category,
-                                  )}
-                                  label={meta.label}
-                                />
-                                <Stack
-                                  direction="horizontal"
-                                  gap={1.5}
-                                  align="center"
-                                  wrap="wrap"
-                                >
-                                  <span
-                                    {...stylex.props(styles.mistakeOriginal)}
-                                  >
-                                    {mistake.original}
-                                  </span>
-                                  <ArrowRight size={14} />
-                                  <span
-                                    {...stylex.props(styles.mistakeCorrection)}
-                                  >
-                                    {mistake.correction}
-                                  </span>
-                                </Stack>
-                                <Text type="body" color="primary">
-                                  {mistake.explanation}
-                                </Text>
-                              </Stack>
-                            }
-                            endContent={
-                              canAddWord ? (
-                                <IconButton
-                                  label={
-                                    alreadySaved
-                                      ? 'Saved to words'
-                                      : 'Add to words'
-                                  }
-                                  tooltip={
-                                    alreadySaved
-                                      ? 'Saved to words'
-                                      : 'Add to words'
-                                  }
-                                  size="sm"
-                                  variant={alreadySaved ? 'ghost' : 'secondary'}
-                                  icon={
-                                    alreadySaved ? (
-                                      <BookMarked size={15} />
-                                    ) : (
-                                      <Bookmark size={15} />
-                                    )
-                                  }
-                                  isDisabled={alreadySaved}
-                                  isLoading={addingMistakeId === mistake.id}
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    void handleAddWord(mistake)
-                                  }}
-                                />
-                              ) : undefined
-                            }
-                          />
-                        )
-                      })}
-                    </List>
-                  </Stack>
+                  <CorrectionsList
+                    mistakes={entry.mistakes}
+                    selectedMistakeId={selectedMistakeId}
+                    savedSet={savedSet}
+                    localSavedIds={localSavedIds}
+                    addingMistakeId={addingMistakeId}
+                    mistakeItemRefs={mistakeItemRefs}
+                    onSelectMistake={(mistakeId) =>
+                      selectMistake(mistakeId, false)
+                    }
+                    onAddWord={handleAddWord}
+                  />
                 </>
               ) : entry.status === 'ready' ? (
                 <Banner
@@ -817,136 +626,16 @@ export function EntryReviewCard({
       </Card>
 
       {hasTranscript ? (
-        <Dialog
-          variant="fullscreen"
+        <FullTranscriptDialog
+          entryId={entry.id}
+          subtitle={`${formatEntryTime(entry.createdAt)} · ${formatDuration(entry.durationSeconds)}`}
+          correctedText={entry.correctedText}
+          transcript={entry.transcript}
           isOpen={isFullViewOpen}
+          initialTab={fullViewInitialTab}
           onOpenChange={setIsFullViewOpen}
-          aria-label="Full transcript view"
-        >
-          <Layout
-            header={
-              <DialogHeader
-                title="Full transcript"
-                subtitle={`${formatEntryTime(entry.createdAt)} · ${formatDuration(entry.durationSeconds)}`}
-                onOpenChange={setIsFullViewOpen}
-                hasDivider
-                endContent={
-                  <IconButton
-                    label={copiedFullView ? 'Copied' : 'Copy transcript'}
-                    tooltip={copiedFullView ? 'Copied' : 'Copy transcript'}
-                    size="sm"
-                    variant="ghost"
-                    icon={
-                      copiedFullView ? <Check size={15} /> : <Copy size={15} />
-                    }
-                    onClick={() => void handleCopyFullTranscript()}
-                  />
-                }
-              />
-            }
-            content={
-              <LayoutContent isScrollable>
-                <div
-                  {...stylex.props(
-                    fullViewTab === 'side-by-side'
-                      ? styles.fullViewWideContainer
-                      : styles.fullViewContainer,
-                  )}
-                >
-                  <Stack gap={5}>
-                    <TabList
-                      value={fullViewTab}
-                      onChange={(val) => setFullViewTab(val as FullViewTab)}
-                      hasDivider
-                      role="tablist"
-                    >
-                      {entry.correctedText ? (
-                        <Tab
-                          value="corrected"
-                          label="Corrected"
-                          panelId={`entry-panel-corrected-${entry.id}`}
-                        />
-                      ) : null}
-                      {entry.transcript ? (
-                        <Tab
-                          value="verbatim"
-                          label="Verbatim"
-                          panelId={`entry-panel-verbatim-${entry.id}`}
-                        />
-                      ) : null}
-                      {entry.correctedText && entry.transcript ? (
-                        <Tab
-                          value="side-by-side"
-                          label="Side by side"
-                          panelId={`entry-panel-side-by-side-${entry.id}`}
-                        />
-                      ) : null}
-                    </TabList>
-
-                    {fullViewTab === 'corrected' && entry.correctedText ? (
-                      <div
-                        id={`entry-panel-corrected-${entry.id}`}
-                        role="tabpanel"
-                        {...stylex.props(styles.fullViewProse)}
-                      >
-                        {renderClickableText(
-                          entry.correctedText,
-                          'full-c',
-                          true,
-                        )}
-                      </div>
-                    ) : null}
-
-                    {fullViewTab === 'verbatim' && entry.transcript ? (
-                      <div
-                        id={`entry-panel-verbatim-${entry.id}`}
-                        role="tabpanel"
-                        {...stylex.props(styles.fullViewProse)}
-                      >
-                        {renderClickableText(entry.transcript, 'full-v', true)}
-                      </div>
-                    ) : null}
-
-                    {fullViewTab === 'side-by-side' &&
-                    entry.correctedText &&
-                    entry.transcript ? (
-                      <div
-                        id={`entry-panel-side-by-side-${entry.id}`}
-                        role="tabpanel"
-                        {...stylex.props(styles.sideBySideGrid)}
-                      >
-                        <Stack gap={2}>
-                          <Text type="label" color="secondary">
-                            Corrected
-                          </Text>
-                          <div {...stylex.props(styles.fullViewProse)}>
-                            {renderClickableText(
-                              entry.correctedText,
-                              'full-sbs-c',
-                              true,
-                            )}
-                          </div>
-                        </Stack>
-                        <Stack gap={2}>
-                          <Text type="label" color="secondary">
-                            Verbatim
-                          </Text>
-                          <div {...stylex.props(styles.fullViewProse)}>
-                            {renderClickableText(
-                              entry.transcript,
-                              'full-sbs-v',
-                              true,
-                            )}
-                          </div>
-                        </Stack>
-                      </div>
-                    ) : null}
-                  </Stack>
-                </div>
-              </LayoutContent>
-            }
-          />
-        </Dialog>
+          renderClickableText={renderClickableText}
+        />
       ) : null}
 
       {onDeleteEntry ? (

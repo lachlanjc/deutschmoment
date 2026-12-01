@@ -1,0 +1,154 @@
+import * as stylex from '@stylexjs/stylex'
+import { Badge } from '@astryxdesign/core/Badge'
+import { IconButton } from '@astryxdesign/core/IconButton'
+import { List, ListItem } from '@astryxdesign/core/List'
+import { Stack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
+import { colorVars } from '@astryxdesign/core/theme/tokens.stylex'
+import {
+  ArrowRight,
+  BookMarked,
+  Bookmark,
+} from '@saman-icons/react/sharp-outline'
+import type { RefObject } from 'react'
+import { MISTAKE_CATEGORY_META, isWordAddableCategory } from '../lib/mistakes'
+import type { ClientMistake } from '../server/functions'
+import { badgeVariantForCategory } from './mistakeBadge'
+
+const styles = stylex.create({
+  mistakeListItem: {
+    borderRadius: 0,
+  },
+  mistakeOriginal: {
+    textDecoration: 'line-through',
+    color: colorVars['--color-text-error'],
+    fontFamily: 'var(--font-family-serif)',
+    fontSize: '1.05rem',
+  },
+  mistakeCorrection: {
+    fontWeight: 600,
+    color: colorVars['--color-text-success'],
+    fontFamily: 'var(--font-family-serif)',
+    fontSize: '1.05rem',
+  },
+})
+
+function isMistakeSaved(
+  mistake: ClientMistake,
+  savedSet: Set<string>,
+): boolean {
+  const target = mistake.correction.trim().toLowerCase()
+  const bare = target
+    .replace(/^(der|die|das|ein|eine|einen|einem|einer)\s+/i, '')
+    .trim()
+  return savedSet.has(target) || (bare.length > 0 && savedSet.has(bare))
+}
+
+interface CorrectionsListProps {
+  mistakes: ClientMistake[]
+  selectedMistakeId: string | null
+  savedSet: Set<string>
+  localSavedIds: Set<string>
+  addingMistakeId: string | null
+  mistakeItemRefs: RefObject<Map<string, HTMLLIElement>>
+  onSelectMistake: (mistakeId: string) => void
+  onAddWord: (mistake: ClientMistake) => Promise<void>
+}
+
+export function CorrectionsList({
+  mistakes,
+  selectedMistakeId,
+  savedSet,
+  localSavedIds,
+  addingMistakeId,
+  mistakeItemRefs,
+  onSelectMistake,
+  onAddWord,
+}: CorrectionsListProps) {
+  return (
+    <Stack gap={2}>
+      <Stack direction="horizontal" gap={2} align="center">
+        <Text type="label" color="secondary">
+          Corrections
+        </Text>
+        <Badge variant="neutral" label={mistakes.length} />
+      </Stack>
+
+      <List hasDividers edge="flush" density="spacious">
+        {mistakes.map((mistake) => {
+          const meta = MISTAKE_CATEGORY_META[mistake.category]
+          const canAddWord = isWordAddableCategory(mistake.category)
+          const alreadySaved =
+            localSavedIds.has(mistake.id) || isMistakeSaved(mistake, savedSet)
+          const isFocused = selectedMistakeId === mistake.id
+
+          return (
+            <ListItem
+              key={mistake.id}
+              itemKey={mistake.id}
+              ref={(el) => {
+                if (el) {
+                  mistakeItemRefs.current.set(mistake.id, el)
+                } else {
+                  mistakeItemRefs.current.delete(mistake.id)
+                }
+              }}
+              align="first-line"
+              isSelected={isFocused}
+              onClick={() => onSelectMistake(mistake.id)}
+              xstyle={styles.mistakeListItem}
+              label={
+                <Stack gap={1.5} align="start">
+                  <Badge
+                    variant={badgeVariantForCategory(mistake.category)}
+                    label={meta.label}
+                  />
+                  <Stack
+                    direction="horizontal"
+                    gap={1.5}
+                    align="center"
+                    wrap="wrap"
+                  >
+                    <span {...stylex.props(styles.mistakeOriginal)}>
+                      {mistake.original}
+                    </span>
+                    <ArrowRight size={14} />
+                    <span {...stylex.props(styles.mistakeCorrection)}>
+                      {mistake.correction}
+                    </span>
+                  </Stack>
+                  <Text type="body" color="primary">
+                    {mistake.explanation}
+                  </Text>
+                </Stack>
+              }
+              endContent={
+                canAddWord ? (
+                  <IconButton
+                    label={alreadySaved ? 'Saved to words' : 'Add to words'}
+                    tooltip={alreadySaved ? 'Saved to words' : 'Add to words'}
+                    size="sm"
+                    variant={alreadySaved ? 'ghost' : 'secondary'}
+                    icon={
+                      alreadySaved ? (
+                        <BookMarked size={15} />
+                      ) : (
+                        <Bookmark size={15} />
+                      )
+                    }
+                    isDisabled={alreadySaved}
+                    isLoading={addingMistakeId === mistake.id}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      void onAddWord(mistake)
+                    }}
+                  />
+                ) : undefined
+              }
+            />
+          )
+        })}
+      </List>
+    </Stack>
+  )
+}
