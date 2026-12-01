@@ -25,7 +25,10 @@ import {
   Trash,
 } from '@saman-icons/react/sharp-outline'
 import { useMemo, useRef, useState } from 'react'
-import { buildHighlightedSegments } from '../lib/highlight'
+import {
+  buildHighlightedSegments,
+  type TextSegment,
+} from '../lib/highlight'
 import { MISTAKE_CATEGORY_META, type MistakeCategory } from '../lib/mistakes'
 import { formatDuration } from '../lib/recorder'
 import { tokenizeClickableWords } from '../lib/word-tokens'
@@ -326,6 +329,42 @@ export function EntryReviewCard({
       ),
     )
 
+  const renderSegments = (
+    segments: TextSegment[],
+    keyPrefix: string,
+    withTitle = false,
+  ) =>
+    segments.map((seg, idx) =>
+      seg.mistake ? (
+        <span
+          key={`${keyPrefix}-${seg.mistake.id}-${idx}`}
+          role="button"
+          tabIndex={0}
+          onClick={() => selectMistake(seg.mistake!.id, true)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              selectMistake(seg.mistake!.id, true)
+            }
+          }}
+          {...stylex.props(
+            styles.highlightSpan,
+            highlightStyleForCategory(seg.mistake.category),
+            selectedMistakeId === seg.mistake.id && styles.highlightActive,
+          )}
+          title={
+            withTitle
+              ? `${MISTAKE_CATEGORY_META[seg.mistake.category].label}: ${seg.mistake.original} → ${seg.mistake.correction}`
+              : undefined
+          }
+        >
+          {seg.text}
+        </span>
+      ) : (
+        renderClickableText(seg.text, `${keyPrefix}-seg-${idx}`)
+      ),
+    )
+
   const statusBadge = () => {
     switch (entry.status) {
       case 'ready':
@@ -505,33 +544,7 @@ export function EntryReviewCard({
                     />
                   </Stack>
                   <div {...stylex.props(styles.prose)}>
-                    {correctedSegments.map((seg, idx) =>
-                      seg.mistake ? (
-                        <span
-                          key={`${seg.mistake.id}-${idx}`}
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => selectMistake(seg.mistake!.id, true)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault()
-                              selectMistake(seg.mistake!.id, true)
-                            }
-                          }}
-                          {...stylex.props(
-                            styles.highlightSpan,
-                            highlightStyleForCategory(seg.mistake.category),
-                            selectedMistakeId === seg.mistake.id &&
-                              styles.highlightActive,
-                          )}
-                          title={`${MISTAKE_CATEGORY_META[seg.mistake.category].label}: ${seg.mistake.original} → ${seg.mistake.correction}`}
-                        >
-                          {seg.text}
-                        </span>
-                      ) : (
-                        renderClickableText(seg.text, `c-seg-${idx}`)
-                      ),
-                    )}
+                    {renderSegments(correctedSegments, 'c', true)}
                   </div>
                 </Stack>
               ) : null}
@@ -573,25 +586,7 @@ export function EntryReviewCard({
 
                   {showVerbatim ? (
                     <div {...stylex.props(styles.verbatimProse)}>
-                      {verbatimSegments.map((seg, idx) =>
-                        seg.mistake ? (
-                          <button
-                            key={`v-${seg.mistake.id}-${idx}`}
-                            type="button"
-                            onClick={() => selectMistake(seg.mistake!.id, true)}
-                            {...stylex.props(
-                              styles.highlightSpan,
-                              highlightStyleForCategory(seg.mistake.category),
-                              selectedMistakeId === seg.mistake.id &&
-                                styles.highlightActive,
-                            )}
-                          >
-                            {seg.text}
-                          </button>
-                        ) : (
-                          renderClickableText(seg.text, `v-seg-${idx}`)
-                        ),
-                      )}
+                      {renderSegments(verbatimSegments, 'v')}
                     </div>
                   ) : null}
                 </Stack>
