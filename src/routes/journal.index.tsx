@@ -1,19 +1,17 @@
 import * as stylex from '@stylexjs/stylex'
 import { Badge } from '@astryxdesign/core/Badge'
-import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
-import { Card } from '@astryxdesign/core/Card'
+import { Item, ItemList } from '@astryxdesign/core/Item'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { colorVars, spacingVars } from '@astryxdesign/core/theme/tokens.stylex'
-import { Link, createFileRoute, useNavigate, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
   CalendarDays,
   ChevronRight,
   Microphone,
-  ArrowRotateClockwise,
 } from '@saman-icons/react/sharp-outline'
 import { useMemo } from 'react'
 import { formatDuration } from '../lib/recorder'
@@ -49,29 +47,7 @@ const styles = stylex.create({
 export const Route = createFileRoute('/journal/')({
   loader: () => getJournalEntriesFn(),
   component: JournalPage,
-  errorComponent: JournalErrorView,
 })
-
-function JournalErrorView({ error }: ErrorComponentProps) {
-  const router = useRouter()
-  const message = error instanceof Error ? error.message : String(error)
-  return (
-    <Banner
-      status="error"
-      title="Could not load journal"
-      description={message || 'Failed to load journal'}
-      endContent={
-        <Button
-          label="Retry"
-          size="sm"
-          variant="secondary"
-          icon={<ArrowRotateClockwise size={14} />}
-          onClick={() => void router.invalidate()}
-        />
-      }
-    />
-  )
-}
 
 function formatDayHeading(dateStr: string): string {
   const dt = new Date(`${dateStr}T12:00:00`)
@@ -173,49 +149,38 @@ function JournalPage() {
                 </Text>
               </div>
 
-              <Stack gap={3}>
+              <ItemList>
                 {dayEntries.map((entry) => (
-                  <Link
+                  <Item
                     key={entry.id}
-                    to="/journal/$entryId"
-                    params={{ entryId: entry.id }}
-                    {...stylex.props(styles.entryLink)}
-                  >
-                    <Card elevation="low">
-                      <Stack gap={2}>
-                        <Stack
-                          direction="horizontal"
-                          justify="between"
-                          align="center"
-                          wrap="wrap"
-                          gap={2}
-                        >
-                          <Stack
-                            direction="horizontal"
-                            gap={2}
-                            align="center"
-                            wrap="wrap"
-                          >
-                            <Text weight="semibold">
-                              {formatTime(entry.createdAt)}
-                            </Text>
-                            <Badge
-                              variant="neutral"
-                              label={formatDuration(entry.durationSeconds)}
-                            />
-                            {statusBadge(entry)}
-                          </Stack>
-                          <ChevronRight size={18} />
-                        </Stack>
-                        <div {...stylex.props(styles.snippet)}>
-                          {entry.snippet ||
-                            'Audio recording — tap to view or process.'}
-                        </div>
+                    href={`/journal/${entry.id}`}
+                    label={
+                      <Stack
+                        direction="horizontal"
+                        gap={2}
+                        align="center"
+                        wrap="wrap"
+                      >
+                        <Text weight="semibold">
+                          {formatTime(entry.createdAt)}
+                        </Text>
+                        <Badge
+                          variant="neutral"
+                          label={formatDuration(entry.durationSeconds)}
+                        />
+                        {statusBadge(entry)}
                       </Stack>
-                    </Card>
-                  </Link>
+                    }
+                    description={
+                      <span {...stylex.props(styles.snippet)}>
+                        {entry.snippet ||
+                          'Audio recording — tap to view or process.'}
+                      </span>
+                    }
+                    endContent={<ChevronRight size={18} />}
+                  />
                 ))}
-              </Stack>
+              </ItemList>
             </Stack>
           ))}
         </Stack>

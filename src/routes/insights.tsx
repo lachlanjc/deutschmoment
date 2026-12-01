@@ -12,7 +12,7 @@ import {
   radiusVars,
   spacingVars,
 } from '@astryxdesign/core/theme/tokens.stylex'
-import { createFileRoute, useNavigate, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
+import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
 import {
   ArrowRight,
   BarChart,
@@ -92,52 +92,29 @@ const styles = stylex.create({
 export const Route = createFileRoute('/insights')({
   loader: () => getInsightsFn({ data: { todayDate: getLocalDateString() } }),
   component: InsightsPage,
-  errorComponent: InsightsErrorView,
 })
-
-function InsightsErrorView({ error }: ErrorComponentProps) {
-  const router = useRouter()
-  const message = error instanceof Error ? error.message : String(error)
-  return (
-    <Banner
-      status="error"
-      title="Could not load insights"
-      description={message || 'Failed to load insights'}
-      endContent={
-        <Button
-          label="Reload"
-          size="sm"
-          variant="secondary"
-          icon={<ArrowRotateClockwise size={14} />}
-          onClick={() => void router.invalidate()}
-        />
-      }
-    />
-  )
-}
 
 function InsightsPage() {
   const loaderData = Route.useLoaderData()
   const router = useRouter()
   const navigate = useNavigate()
-  const [data, setData] = useState<InsightsData>(loaderData)
+  const [clientData, setClientData] = useState<InsightsData | null>(null)
   const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    setData(loaderData)
-  }, [loaderData])
+  const data = clientData ?? loaderData
 
   useEffect(() => {
     const clientToday = getLocalDateString()
-    if (clientToday !== loaderData.todayDate) {
-      void getInsightsFn({ data: { todayDate: clientToday } })
-        .then((res) => setData(res))
-        .catch((err) =>
-          setError(
-            err instanceof Error ? err.message : 'Failed to load insights',
-          ),
-        )
+    if (clientToday === loaderData.todayDate) {
+      setClientData(null)
+      return
     }
+    void getInsightsFn({ data: { todayDate: clientToday } })
+      .then((res) => setClientData(res))
+      .catch((err) =>
+        setError(
+          err instanceof Error ? err.message : 'Failed to load insights',
+        ),
+      )
   }, [loaderData.todayDate])
 
   return (

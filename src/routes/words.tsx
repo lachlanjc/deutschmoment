@@ -5,12 +5,11 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Tab, TabList } from '@astryxdesign/core/TabList'
 import { Text } from '@astryxdesign/core/Text'
-import { ArrowRotateClockwise, Book } from '@saman-icons/react/sharp-outline'
+import { ArrowRotateClockwise } from '@saman-icons/react/sharp-outline'
 import {
   createFileRoute,
   useNavigate,
   useRouter,
-  type ErrorComponentProps,
 } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDictionary } from '../components/DictionaryContext'
@@ -27,29 +26,7 @@ import {
 export const Route = createFileRoute('/words')({
   loader: () => getWordsFn(),
   component: WordsPage,
-  errorComponent: WordsErrorView,
 })
-
-function WordsErrorView({ error }: ErrorComponentProps) {
-  const router = useRouter()
-  const message = error instanceof Error ? error.message : String(error)
-  return (
-    <Banner
-      status="error"
-      title="Something went wrong"
-      description={message || 'Failed to load words'}
-      endContent={
-        <Button
-          label="Reload"
-          size="sm"
-          variant="secondary"
-          icon={<ArrowRotateClockwise size={14} />}
-          onClick={() => void router.invalidate()}
-        />
-      }
-    />
-  )
-}
 
 function WordsPage() {
   const loaderData = Route.useLoaderData()
@@ -154,19 +131,13 @@ function WordsPage() {
           <Text type="supporting">Vocabulary & spaced repetition</Text>
           <Heading level={1}>Words & flashcards</Heading>
         </Stack>
-        <Button
-          label="Look up word"
-          variant="secondary"
-          size="sm"
-          icon={<Book size={15} />}
-          onClick={() => openDrawer()}
-        />
       </Stack>
 
       <TabList
         value={activeTab}
         onChange={(v) => setActiveTab(v as 'flashcards' | 'words')}
         hasDivider
+        style={{ marginInlineStart: '-12px' }}
         role="tablist"
       >
         <Tab

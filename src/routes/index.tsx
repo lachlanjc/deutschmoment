@@ -5,7 +5,7 @@ import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import { createFileRoute, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
 import {
   ArrowRotateClockwise,
   Microphone,
@@ -37,29 +37,7 @@ import {
 export const Route = createFileRoute('/')({
   loader: () => getTodayEntriesFn({ data: { date: getLocalDateString() } }),
   component: TodayPage,
-  errorComponent: TodayErrorView,
 })
-
-function TodayErrorView({ error }: ErrorComponentProps) {
-  const router = useRouter()
-  const message = error instanceof Error ? error.message : String(error)
-  return (
-    <Banner
-      status="error"
-      title="Could not load today’s entries"
-      description={message || 'Failed to load today’s entries'}
-      endContent={
-        <Button
-          label="Reload"
-          size="sm"
-          variant="secondary"
-          icon={<ArrowRotateClockwise size={14} />}
-          onClick={() => void router.invalidate()}
-        />
-      }
-    />
-  )
-}
 
 function TodayPage() {
   const loaderData = Route.useLoaderData()

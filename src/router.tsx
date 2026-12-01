@@ -1,4 +1,5 @@
 import { createRouter } from '@tanstack/react-router'
+import { RouteErrorBanner } from './components/RouteErrorBanner'
 
 // Import the generated route tree
 import { routeTree } from './routeTree.gen'
@@ -10,5 +11,6 @@ export const getRouter = () => {
     scrollRestoration: true,
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 30_000,
+    defaultErrorComponent: RouteErrorBanner,
   })
 }

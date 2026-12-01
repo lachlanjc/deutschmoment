@@ -1,60 +1,22 @@
-import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
-import { createFileRoute, useNavigate, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
-import {
-  ArrowLeft,
-  ArrowRotateClockwise,
-  Book,
-} from '@saman-icons/react/sharp-outline'
-import { useEffect, useState } from 'react'
+import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
+import { ArrowLeft, Book } from '@saman-icons/react/sharp-outline'
+import { useEffect } from 'react'
 import { useDictionary } from '../components/DictionaryContext'
 import { EntryReviewCard } from '../components/EntryReviewCard'
 import {
   deleteEntryFn,
   getEntryDetailFn,
   retryEntryProcessingFn,
-  type ClientEntry,
 } from '../server/functions'
 
 export const Route = createFileRoute('/journal/$entryId')({
   loader: ({ params }) => getEntryDetailFn({ data: { entryId: params.entryId } }),
   component: JournalEntryDetailPage,
-  errorComponent: JournalEntryErrorView,
 })
-
-function JournalEntryErrorView({ error }: ErrorComponentProps) {
-  const router = useRouter()
-  const navigate = useNavigate()
-  const message = error instanceof Error ? error.message : String(error)
-  return (
-    <Stack gap={4}>
-      <Button
-        label="Back to journal"
-        variant="ghost"
-        size="sm"
-        icon={<ArrowLeft size={15} />}
-        onClick={() => void navigate({ to: '/journal' })}
-      />
-      <Banner
-        status="error"
-        title="Could not load entry"
-        description={message || 'Failed to load entry'}
-        endContent={
-          <Button
-            label="Reload"
-            size="sm"
-            variant="secondary"
-            icon={<ArrowRotateClockwise size={14} />}
-            onClick={() => void router.invalidate()}
-          />
-        }
-      />
-    </Stack>
-  )
-}
 
 function JournalEntryDetailPage() {
   const { entryId } = Route.useParams()
@@ -63,13 +25,8 @@ function JournalEntryDetailPage() {
   const navigate = useNavigate()
   const { openDrawer, setCurrentEntryId } = useDictionary()
 
-  const [entry, setEntry] = useState<ClientEntry | null>(loaderData?.entry ?? null)
-  const [savedTerms, setSavedTerms] = useState<string[]>(loaderData?.savedTerms ?? [])
-
-  useEffect(() => {
-    setEntry(loaderData?.entry ?? null)
-    setSavedTerms(loaderData?.savedTerms ?? [])
-  }, [loaderData])
+  const entry = loaderData?.entry ?? null
+  const savedTerms = loaderData?.savedTerms ?? []
 
   useEffect(() => {
     setCurrentEntryId(entry ? entry.id : null)
@@ -79,9 +36,8 @@ function JournalEntryDetailPage() {
   }, [entry, setCurrentEntryId])
 
   const handleRetry = async (id: string) => {
-    const res = await retryEntryProcessingFn({ data: { entryId: id } })
-    setEntry(res.entry)
-    void router.invalidate()
+    await retryEntryProcessingFn({ data: { entryId: id } })
+    await router.invalidate()
   }
 
   const handleDelete = async (id: string) => {
@@ -143,8 +99,7 @@ function JournalEntryDetailPage() {
           <EntryReviewCard
             entry={entry}
             savedTerms={savedTerms}
-            onWordSaved={(terms) => {
-              setSavedTerms((prev) => Array.from(new Set([...prev, ...terms])))
+            onWordSaved={() => {
               void router.invalidate()
             }}
             onRetryProcessing={handleRetry}
