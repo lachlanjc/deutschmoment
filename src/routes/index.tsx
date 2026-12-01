@@ -6,6 +6,7 @@ import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
+import { IconButton } from '@astryxdesign/core/IconButton'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import {
@@ -38,6 +39,7 @@ import {
   getLocalDateString,
   pickSupportedAudioMimeType,
 } from '../lib/recorder'
+import { getDailySpeakingPrompt } from '../lib/prompts'
 import { useWakeLock } from '../lib/wake-lock'
 import {
   correctEntryFn,
@@ -46,6 +48,7 @@ import {
   retryEntryProcessingFn,
   transcribeEntryFn,
   type ClientEntry,
+  type WordItem,
 } from '../server/functions'
 
 const styles = stylex.create({
@@ -123,6 +126,27 @@ const styles = stylex.create({
     width: '100%',
     height: '36px',
   },
+  promptGerman: {
+    fontFamily: 'var(--font-family-serif)',
+    fontSize: '1.125rem',
+    lineHeight: 1.5,
+    color: colorVars['--color-text-primary'],
+  },
+  warmUpChip: {
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: colorVars['--color-border'],
+    borderRadius: radiusVars['--radius-element'],
+    backgroundColor: {
+      default: colorVars['--color-background-card'],
+      ':hover': colorVars['--color-background-muted'],
+    },
+    color: colorVars['--color-text-primary'],
+    paddingBlock: '2px',
+    paddingInline: spacingVars['--spacing-2'],
+    fontSize: '0.875rem',
+    cursor: 'pointer',
+  },
 })
 
 export const Route = createFileRoute('/')({
@@ -155,11 +179,15 @@ function TodayErrorView({ error }: ErrorComponentProps) {
 function TodayPage() {
   const loaderData = Route.useLoaderData()
   const router = useRouter()
-  const { setCurrentEntryId } = useDictionary()
+  const { openDrawer, setCurrentEntryId } = useDictionary()
   const [todayDate, setTodayDate] = useState(loaderData.date)
 
   const [entries, setEntries] = useState<ClientEntry[]>(loaderData.entries)
   const [savedTerms, setSavedTerms] = useState<string[]>(loaderData.savedTerms)
+  const [warmUpWords, setWarmUpWords] = useState<WordItem[]>(
+    loaderData.warmUpWords,
+  )
+  const [promptOffset, setPromptOffset] = useState(0)
   const [loadError, setLoadError] = useState<string | null>(null)
 
   const [pendingRecordings, setPendingRecordings] = useState<
@@ -191,6 +219,7 @@ function TodayPage() {
   useEffect(() => {
     setEntries(loaderData.entries)
     setSavedTerms(loaderData.savedTerms)
+    setWarmUpWords(loaderData.warmUpWords)
     setTodayDate(loaderData.date)
   }, [loaderData])
 
@@ -200,6 +229,7 @@ function TodayPage() {
       const res = await getTodayEntriesFn({ data: { date } })
       setEntries(res.entries)
       setSavedTerms(res.savedTerms)
+      setWarmUpWords(res.warmUpWords)
       setTodayDate(res.date)
     } catch (err) {
       setLoadError(
@@ -510,6 +540,7 @@ function TodayPage() {
     setSavedTerms((prev) => Array.from(new Set([...prev, ...terms])))
   }
 
+  const dailyPrompt = getDailySpeakingPrompt(todayDate, promptOffset)
   const remainingSeconds = Math.max(0, MAX_RECORDING_SECONDS - elapsedSeconds)
   const formattedToday = new Date(`${todayDate}T12:00:00`).toLocaleDateString(
     undefined,
@@ -596,6 +627,55 @@ function TodayPage() {
             />
           ) : null}
         </div>
+      </Card>
+
+      <Card variant="muted">
+        <Stack gap={3}>
+          <Stack
+            direction="horizontal"
+            justify="between"
+            align="center"
+            gap={2}
+          >
+            <Text type="label" color="secondary">
+              Speaking prompt
+            </Text>
+            <IconButton
+              label="Another prompt"
+              tooltip="Another prompt"
+              size="sm"
+              variant="ghost"
+              icon={<ArrowRotateClockwise size={14} />}
+              onClick={() => setPromptOffset((n) => n + 1)}
+            />
+          </Stack>
+          <Stack gap={0.5}>
+            <div {...stylex.props(styles.promptGerman)}>
+              {dailyPrompt.german}
+            </div>
+            <Text type="supporting">{dailyPrompt.english}</Text>
+          </Stack>
+          {warmUpWords.length > 0 ? (
+            <Stack
+              direction="horizontal"
+              gap={1.5}
+              align="center"
+              wrap="wrap"
+            >
+              <Text type="supporting">Try using today:</Text>
+              {warmUpWords.map((word) => (
+                <button
+                  key={word.id}
+                  type="button"
+                  onClick={() => openDrawer({ initialQuery: word.german })}
+                  {...stylex.props(styles.warmUpChip)}
+                >
+                  {word.german}
+                </button>
+              ))}
+            </Stack>
+          ) : null}
+        </Stack>
       </Card>
 
       {pendingRecordings.length > 0 ? (

@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { and, desc, eq, inArray, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, lte, notInArray, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb } from '../db'
 import {
@@ -428,12 +428,42 @@ export const getTodayEntriesFn = createServerFn({ method: 'GET' })
 
     const savedTerms = await getSavedWordTerms(user.email)
 
+    const nowMs = Date.now()
+    const dueWordRows = await db
+      .select()
+      .from(words)
+      .where(and(eq(words.userEmail, user.email), lte(words.dueAt, nowMs)))
+      .orderBy(asc(words.dueAt))
+      .limit(3)
+
+    let extraWordRows: WordRow[] = []
+    if (dueWordRows.length < 3) {
+      const remaining = 3 - dueWordRows.length
+      const excludeIds = dueWordRows.map((w) => w.id)
+      extraWordRows = await db
+        .select()
+        .from(words)
+        .where(
+          excludeIds.length > 0
+            ? and(
+                eq(words.userEmail, user.email),
+                notInArray(words.id, excludeIds),
+              )
+            : eq(words.userEmail, user.email),
+        )
+        .orderBy(desc(words.lookupCount))
+        .limit(remaining)
+    }
+
+    const warmUpWords = [...dueWordRows, ...extraWordRows].map(toWordItem)
+
     return {
       date: targetDate,
       entries: entryRows.map((e) =>
         toClientEntry(e, mistakesByEntry.get(e.id) ?? []),
       ),
       savedTerms,
+      warmUpWords,
     }
   })
 
