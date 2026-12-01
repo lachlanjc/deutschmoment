@@ -42,6 +42,8 @@ import {
   type MistakeTone,
 } from '../lib/mistakes'
 import { formatDuration } from '../lib/recorder'
+import { tokenizeClickableWords } from '../lib/word-tokens'
+import { useDictionary } from './DictionaryContext'
 import {
   addMistakeToWordsFn,
   type ClientEntry,
@@ -80,6 +82,26 @@ const styles = stylex.create({
   audioEl: {
     width: '100%',
     height: '40px',
+  },
+  wordButton: {
+    appearance: 'none',
+    borderWidth: 0,
+    backgroundColor: 'transparent',
+    padding: 0,
+    margin: 0,
+    font: 'inherit',
+    color: 'inherit',
+    display: 'inline',
+    cursor: 'pointer',
+    textAlign: 'inherit',
+    textDecorationLine: {
+      default: 'none',
+      ':hover': 'underline',
+      ':focus-visible': 'underline',
+    },
+    textDecorationStyle: 'dotted',
+    textDecorationColor: colorVars['--color-border-emphasized'],
+    textUnderlineOffset: '3px',
   },
   highlightSpan: {
     borderRadius: 0,
@@ -225,6 +247,7 @@ export function EntryReviewCard({
   onDeleteEntry,
   defaultExpanded = true,
 }: EntryReviewCardProps) {
+  const { openDrawer } = useDictionary()
   const [selectedMistakeId, setSelectedMistakeId] = useState<string | null>(
     null,
   )
@@ -353,6 +376,39 @@ export function EntryReviewCard({
       setDeleting(false)
     }
   }
+
+  const handleWordClick = (word: string, closeFullView = false) => {
+    const selected =
+      typeof window !== 'undefined'
+        ? window.getSelection()?.toString().trim()
+        : ''
+    const query = selected && /\s/.test(selected) ? selected : word
+    if (closeFullView) {
+      setIsFullViewOpen(false)
+    }
+    openDrawer({ initialQuery: query, entryId: entry.id })
+  }
+
+  const renderClickableText = (
+    text: string,
+    keyPrefix: string,
+    closeFullView = false,
+  ) =>
+    tokenizeClickableWords(text).map((token, tokenIdx) =>
+      token.word ? (
+        <button
+          key={`${keyPrefix}-w-${tokenIdx}`}
+          type="button"
+          onClick={() => handleWordClick(token.word!, closeFullView)}
+          title={`Look up “${token.word}”`}
+          {...stylex.props(styles.wordButton)}
+        >
+          {token.text}
+        </button>
+      ) : (
+        <span key={`${keyPrefix}-t-${tokenIdx}`}>{token.text}</span>
+      ),
+    )
 
   const statusBadge = () => {
     switch (entry.status) {
@@ -554,7 +610,7 @@ export function EntryReviewCard({
                           {seg.text}
                         </button>
                       ) : (
-                        <span key={idx}>{seg.text}</span>
+                        renderClickableText(seg.text, `c-seg-${idx}`)
                       ),
                     )}
                   </div>
@@ -620,7 +676,7 @@ export function EntryReviewCard({
                             {seg.text}
                           </button>
                         ) : (
-                          <span key={idx}>{seg.text}</span>
+                          renderClickableText(seg.text, `v-seg-${idx}`)
                         ),
                       )}
                     </div>
@@ -807,7 +863,11 @@ export function EntryReviewCard({
                         role="tabpanel"
                         {...stylex.props(styles.fullViewProse)}
                       >
-                        {entry.correctedText}
+                        {renderClickableText(
+                          entry.correctedText,
+                          'full-c',
+                          true,
+                        )}
                       </div>
                     ) : null}
 
@@ -817,7 +877,7 @@ export function EntryReviewCard({
                         role="tabpanel"
                         {...stylex.props(styles.fullViewProse)}
                       >
-                        {entry.transcript}
+                        {renderClickableText(entry.transcript, 'full-v', true)}
                       </div>
                     ) : null}
 
@@ -834,7 +894,11 @@ export function EntryReviewCard({
                             Corrected
                           </Text>
                           <div {...stylex.props(styles.fullViewProse)}>
-                            {entry.correctedText}
+                            {renderClickableText(
+                              entry.correctedText,
+                              'full-sbs-c',
+                              true,
+                            )}
                           </div>
                         </Stack>
                         <Stack gap={2}>
@@ -842,7 +906,11 @@ export function EntryReviewCard({
                             Verbatim
                           </Text>
                           <div {...stylex.props(styles.fullViewProse)}>
-                            {entry.transcript}
+                            {renderClickableText(
+                              entry.transcript,
+                              'full-sbs-v',
+                              true,
+                            )}
                           </div>
                         </Stack>
                       </div>
