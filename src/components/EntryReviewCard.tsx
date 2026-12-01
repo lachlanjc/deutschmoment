@@ -104,6 +104,8 @@ const styles = stylex.create({
     textUnderlineOffset: '3px',
   },
   highlightSpan: {
+    display: 'inline',
+    boxDecorationBreak: 'clone',
     borderRadius: 0,
     paddingInline: '3px',
     paddingBlock: '1px',
@@ -607,10 +609,17 @@ export function EntryReviewCard({
                   <div {...stylex.props(styles.prose)}>
                     {correctedSegments.map((seg, idx) =>
                       seg.mistake ? (
-                        <button
+                        <span
                           key={`${seg.mistake.id}-${idx}`}
-                          type="button"
+                          role="button"
+                          tabIndex={0}
                           onClick={() => selectMistake(seg.mistake!.id, true)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              selectMistake(seg.mistake!.id, true)
+                            }
+                          }}
                           {...stylex.props(
                             styles.highlightSpan,
                             highlightStyleForCategory(seg.mistake.category),
@@ -620,7 +629,7 @@ export function EntryReviewCard({
                           title={`${MISTAKE_CATEGORY_META[seg.mistake.category].label}: ${seg.mistake.original} → ${seg.mistake.correction}`}
                         >
                           {seg.text}
-                        </button>
+                        </span>
                       ) : (
                         renderClickableText(seg.text, `c-seg-${idx}`)
                       ),
