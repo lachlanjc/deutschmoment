@@ -114,6 +114,7 @@ const styles = stylex.create({
     borderTopColor: colorVars['--color-border'],
     display: 'grid',
     gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+    containerType: 'inline-size',
     paddingBlock: spacingVars['--spacing-1-5'],
     paddingBottom: 'calc(0.375rem + env(safe-area-inset-bottom, 0px))',
     '@media (min-width: 768px)': {
@@ -131,6 +132,11 @@ const styles = stylex.create({
     paddingBlock: spacingVars['--spacing-1'],
     fontSize: '0.72rem',
     fontWeight: 500,
+    '@container (min-width: 520px)': {
+      flexDirection: 'row',
+      gap: spacingVars['--spacing-1-5'],
+      fontSize: '0.8125rem',
+    },
   },
   mobileNavItemActive: {
     color: colorVars['--color-text-accent'],
