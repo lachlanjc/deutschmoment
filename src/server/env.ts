@@ -11,7 +11,7 @@ async function readCloudflareEnv(): Promise<Record<string, unknown>> {
   try {
     const mod = await import('cloudflare:workers')
     if (mod && typeof mod.env === 'object' && mod.env !== null) {
-      return mod.env as Record<string, unknown>
+      return mod.env as unknown as Record<string, unknown>
     }
   } catch {
     // Running outside Cloudflare Workers runtime (e.g. unit tests)

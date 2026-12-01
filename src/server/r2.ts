@@ -1,45 +1,8 @@
 import { getCloudflareBindings } from './env'
 
-export interface R2ObjectHeadLike {
-  size: number
-  httpMetadata?: {
-    contentType?: string
-  }
-}
-
-export interface R2ObjectBodyLike extends R2ObjectHeadLike {
-  body: ReadableStream<Uint8Array> | null
-  arrayBuffer(): Promise<ArrayBuffer>
-}
-
-export interface R2BucketLike {
-  put(
-    key: string,
-    value:
-      | ArrayBuffer
-      | ArrayBufferView
-      | ReadableStream<Uint8Array>
-      | Blob
-      | string,
-    options?: {
-      httpMetadata?: {
-        contentType?: string
-      }
-    },
-  ): Promise<unknown>
-  head(key: string): Promise<R2ObjectHeadLike | null>
-  get(
-    key: string,
-    options?: {
-      range?: { offset?: number; length?: number }
-    },
-  ): Promise<R2ObjectBodyLike | null>
-  delete(key: string): Promise<void>
-}
-
-async function getRecordingsBucket(): Promise<R2BucketLike> {
+async function getRecordingsBucket(): Promise<R2Bucket> {
   const bindings = await getCloudflareBindings()
-  const bucket = bindings.RECORDINGS as R2BucketLike | undefined
+  const bucket = bindings.RECORDINGS as R2Bucket | undefined
   if (
     !bucket ||
     typeof bucket.put !== 'function' ||
@@ -63,17 +26,10 @@ export async function putAudioObject(
   })
 }
 
-export async function headAudioObject(
-  key: string,
-): Promise<R2ObjectHeadLike | null> {
-  const bucket = await getRecordingsBucket()
-  return bucket.head(key)
-}
-
 export async function getAudioObject(
   key: string,
-  range?: { offset?: number; length?: number },
-): Promise<R2ObjectBodyLike | null> {
+  range?: R2Range | Headers,
+): Promise<R2ObjectBody | null> {
   const bucket = await getRecordingsBucket()
   return bucket.get(key, range ? { range } : undefined)
 }
