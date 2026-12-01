@@ -66,12 +66,22 @@ export const Route = createRootRoute({
         href: appCss,
       },
       {
-        rel: 'manifest',
-        href: '/manifest.json',
+        rel: 'icon',
+        href: '/favicon.ico',
+        sizes: '32x32',
       },
       {
         rel: 'icon',
-        href: '/favicon.ico',
+        href: '/icon.svg',
+        type: 'image/svg+xml',
+      },
+      {
+        rel: 'apple-touch-icon',
+        href: '/apple-touch-icon.png',
+      },
+      {
+        rel: 'manifest',
+        href: '/manifest.webmanifest',
       },
       {
         rel: 'apple-touch-icon',
