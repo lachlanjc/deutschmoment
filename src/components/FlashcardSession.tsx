@@ -16,8 +16,8 @@ import {
   CheckCircle,
   RotateCounterclockwise,
   Sparkles,
-  VolumeUp,
 } from '@saman-icons/react/sharp-outline'
+import { SpeakButton } from './SpeakButton'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   buildFlashcardPrompt,
@@ -217,14 +217,13 @@ export function FlashcardSession({
           remaining · {reviewedCount} reviewed
         </Text>
         <Stack direction="horizontal" gap={2} align="center">
-          {ttsSupported && cardSpeakText ? (
-            <IconButton
+          {cardSpeakText ? (
+            <SpeakButton
+              text={cardSpeakText}
               label="Listen to pronunciation"
-              tooltip="Listen (de-DE)"
-              size="sm"
-              variant={speakingText === cardSpeakText ? 'secondary' : 'ghost'}
-              icon={<VolumeUp size={16} />}
-              onClick={() => speak(cardSpeakText)}
+              speakingText={speakingText}
+              ttsSupported={ttsSupported}
+              onSpeak={speak}
             />
           ) : null}
           <Badge variant="neutral" label={currentPrompt.modeLabel} />
@@ -313,24 +312,18 @@ export function FlashcardSession({
                           <Text type="body">{currentPrompt.example}</Text>
                         </StackItem>
                         {ttsSupported ? (
-                          <IconButton
+                          <SpeakButton
+                            text={exampleSpeechText}
                             label={
                               speakingText === exampleSpeechText
                                 ? 'Stop example'
                                 : 'Listen to example'
                             }
-                            tooltip="Listen to example (de-DE)"
-                            size="sm"
-                            variant={
-                              speakingText === exampleSpeechText
-                                ? 'secondary'
-                                : 'ghost'
-                            }
-                            icon={<VolumeUp size={14} />}
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              speak(exampleSpeechText)
-                            }}
+                            iconSize={14}
+                            speakingText={speakingText}
+                            ttsSupported={ttsSupported}
+                            onSpeak={speak}
+                            onClick={(e) => e.stopPropagation()}
                           />
                         ) : null}
                       </Stack>

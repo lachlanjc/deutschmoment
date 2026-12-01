@@ -19,8 +19,8 @@ import {
   ArrowRotateClockwise,
   CheckCircle,
   Sparkles,
-  VolumeUp,
 } from '@saman-icons/react/sharp-outline'
+import { SpeakButton } from './SpeakButton'
 import { useMemo, useState, type FormEvent } from 'react'
 import { checkDrillAnswer, type MicroDrillSession } from '../lib/drill'
 import { MISTAKE_CATEGORY_META, type MistakeCategory } from '../lib/mistakes'
@@ -327,17 +327,12 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
                   description={currentDrillItem.explanation}
                   endContent={
                     ttsSupported ? (
-                      <IconButton
+                      <SpeakButton
+                        text={currentDrillItem.fullSentence}
                         label="Listen to full sentence"
-                        tooltip="Listen (de-DE)"
-                        size="sm"
-                        variant={
-                          speakingText === currentDrillItem.fullSentence
-                            ? 'secondary'
-                            : 'ghost'
-                        }
-                        icon={<VolumeUp size={16} />}
-                        onClick={() => speak(currentDrillItem.fullSentence)}
+                        speakingText={speakingText}
+                        ttsSupported={ttsSupported}
+                        onSpeak={speak}
                       />
                     ) : undefined
                   }

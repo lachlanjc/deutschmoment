@@ -19,8 +19,8 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import {
   ArrowRotateClockwise,
   Search,
-  VolumeUp,
 } from '@saman-icons/react/sharp-outline'
+import { SpeakButton } from './SpeakButton'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { stripEnglishGloss, useGermanSpeech } from '../lib/tts'
 import { lookupWordFn, type WordItem } from '../server/words'
@@ -221,20 +221,13 @@ export function DictionaryDrawer() {
                       </Text>
                     </Stack>
                     <Stack direction="horizontal" gap={1} align="center">
-                      {ttsSupported ? (
-                        <IconButton
-                          label="Listen to pronunciation"
-                          tooltip="Listen (de-DE)"
-                          size="sm"
-                          variant={
-                            speakingText === result.word.german
-                              ? 'secondary'
-                              : 'ghost'
-                          }
-                          icon={<VolumeUp size={16} />}
-                          onClick={() => speak(result.word.german)}
-                        />
-                      ) : null}
+                      <SpeakButton
+                        text={result.word.german}
+                        label="Listen to pronunciation"
+                        speakingText={speakingText}
+                        ttsSupported={ttsSupported}
+                        onSpeak={speak}
+                      />
                       <IconButton
                         label="Refresh definition"
                         tooltip={
@@ -290,20 +283,14 @@ export function DictionaryDrawer() {
                         <StackItem size="fill">
                           <Text type="body">{result.word.example}</Text>
                         </StackItem>
-                        {ttsSupported ? (
-                          <IconButton
-                            label="Listen to example"
-                            tooltip="Listen to example"
-                            size="sm"
-                            variant={
-                              speakingText === exampleSpeechText
-                                ? 'secondary'
-                                : 'ghost'
-                            }
-                            icon={<VolumeUp size={14} />}
-                            onClick={() => speak(exampleSpeechText)}
-                          />
-                        ) : null}
+                        <SpeakButton
+                          text={exampleSpeechText}
+                          label="Listen to example"
+                          iconSize={14}
+                          speakingText={speakingText}
+                          ttsSupported={ttsSupported}
+                          onSpeak={speak}
+                        />
                       </Stack>
                     </Blockquote>
                   ) : null}
@@ -357,8 +344,12 @@ export function DictionaryDrawer() {
           if (!open) closeDrawer()
         }}
         label="German-English quick dictionary"
+        height="tall"
       >
-        {drawerContent}
+        <Stack gap={4}>
+          <Heading level={3}>Dictionary</Heading>
+          {drawerContent}
+        </Stack>
       </BottomSheet>
     )
   }

@@ -13,8 +13,8 @@ import {
   ArrowUpRight,
   Search,
   Trash,
-  VolumeUp,
 } from '@saman-icons/react/sharp-outline'
+import { SpeakButton } from './SpeakButton'
 import { useMemo, useState } from 'react'
 import { isWordDue } from '../lib/srs'
 import { useGermanSpeech } from '../lib/tts'
@@ -158,18 +158,14 @@ export function WordsLibrary({
                 endContent={
                   <Stack direction="horizontal" gap={1.5} align="center">
                     {formatDueStatus(word, now)}
-                    {ttsSupported ? (
-                      <IconButton
-                        label="Listen to pronunciation"
-                        tooltip="Listen (de-DE)"
-                        size="sm"
-                        variant={
-                          speakingText === word.german ? 'secondary' : 'ghost'
-                        }
-                        icon={<VolumeUp size={14} />}
-                        onClick={() => speak(word.german)}
-                      />
-                    ) : null}
+                    <SpeakButton
+                      text={word.german}
+                      label="Listen to pronunciation"
+                      iconSize={14}
+                      speakingText={speakingText}
+                      ttsSupported={ttsSupported}
+                      onSpeak={speak}
+                    />
                     {word.sourceEntryId ? (
                       <IconButton
                         label="Open source entry"
