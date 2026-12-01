@@ -417,9 +417,7 @@ export function RecordingStudioCard({
                 align="center"
                 gap={2}
               >
-                <Text type="label" color="supporting">
-                  Prompt
-                </Text>
+                <Text type="supporting">Prompt</Text>
                 <IconButton
                   label="Another prompt"
                   tooltip="Another prompt"

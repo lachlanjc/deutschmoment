@@ -57,7 +57,7 @@ function statusBadge(entry: JournalEntrySummary) {
     case 'ready':
       return (
         <Badge
-          variant="success"
+          variant="neutral"
           label={
             entry.mistakeCount === 0
               ? 'Ready · 0 notes'

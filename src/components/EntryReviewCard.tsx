@@ -87,7 +87,7 @@ const styles = stylex.create({
     boxDecorationBreak: 'clone',
     borderRadius: 0,
     paddingInline: '3px',
-    paddingBlock: '1px',
+    paddingBlock: 0,
     cursor: 'pointer',
     borderBottomWidth: '2px',
     borderBottomStyle: 'solid',
@@ -413,7 +413,7 @@ export function EntryReviewCard({
                 <IconButton
                   label="Delete entry"
                   tooltip="Delete entry"
-                  variant="ghost"
+                  variant="destructive"
                   size="sm"
                   icon={<Trash size={16} />}
                   isLoading={deleting}

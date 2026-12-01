@@ -211,10 +211,11 @@ export function FlashcardSession({
         align="center"
         wrap="wrap"
         gap={2}
+        style={{ minHeight: '32px' }}
       >
         <Text type="supporting" hasTabularNumbers>
-          {sessionQueue.length} {sessionQueue.length === 1 ? 'card' : 'cards'}{' '}
-          remaining · {reviewedCount} reviewed
+          {reviewedCount} reviewed · {sessionQueue.length}{' '}
+          {sessionQueue.length === 1 ? 'card' : 'cards'} remaining
         </Text>
         <Stack direction="horizontal" gap={2} align="center">
           {cardSpeakText ? (
@@ -339,7 +340,7 @@ export function FlashcardSession({
       {isFlipped ? (
         <Stack direction="horizontal" justify="center" gap={2} wrap="wrap">
           <Button
-            label={`Again (${formatIntervalPreview(currentCard, 'again')})`}
+            label="Again"
             variant="destructive"
             size="lg"
             endContent={<Kbd keys="1" />}
@@ -347,18 +348,17 @@ export function FlashcardSession({
             onClick={() => void triggerRate('again')}
           />
           <Button
-            label={`Good (${formatIntervalPreview(currentCard, 'good')})`}
-            variant="primary"
+            label="Good"
+            variant="secondary"
             size="lg"
             endContent={<Kbd keys="2" />}
             isDisabled={submittingRating}
             onClick={() => void triggerRate('good')}
           />
           <Button
-            label={`Easy (${formatIntervalPreview(currentCard, 'easy')})`}
+            label="Easy"
             variant="secondary"
             size="lg"
-            icon={<Sparkles size={16} />}
             endContent={<Kbd keys="3" />}
             isDisabled={submittingRating}
             onClick={() => void triggerRate('easy')}
