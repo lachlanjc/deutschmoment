@@ -279,7 +279,7 @@ export function AppShell({
       <main {...stylex.props(styles.main)}>{children}</main>
 
       <nav aria-label="Mobile navigation" {...stylex.props(styles.mobileNav)}>
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.slice(0, 2).map((item) => {
           const IconComp = item.icon
           const active = isRouteActive(item.to)
           return (
@@ -304,6 +304,23 @@ export function AppShell({
           <Search size={20} />
           <span>Dictionary</span>
         </button>
+        {NAV_ITEMS.slice(2).map((item) => {
+          const IconComp = item.icon
+          const active = isRouteActive(item.to)
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              {...stylex.props(
+                styles.mobileNavItem,
+                active && styles.mobileNavItemActive,
+              )}
+            >
+              <IconComp size={20} />
+              <span>{item.label}</span>
+            </Link>
+          )
+        })}
       </nav>
     </div>
   )

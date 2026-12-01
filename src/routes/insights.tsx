@@ -194,7 +194,7 @@ function InsightsPage() {
             <Card elevation="low">
               <Stack gap={1}>
                 <Text type="supporting">Time spoken</Text>
-                <Text type="display-2" weight="semibold" hasTabularNumbers>
+                <Text type="display-3" weight="semibold" hasTabularNumbers>
                   {formatDuration(data.totalSecondsSpoken)}
                 </Text>
               </Stack>

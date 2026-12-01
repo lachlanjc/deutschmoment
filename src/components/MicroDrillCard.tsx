@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 import { Banner } from '@astryxdesign/core/Banner'
+import { BottomSheet } from '@astryxdesign/core/BottomSheet'
 import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { Heading } from '@astryxdesign/core/Heading'
@@ -17,7 +18,7 @@ import {
   ArrowRight,
   ArrowRotateClockwise,
   CheckCircle,
-  Sparkles,
+  Edit,
 } from '@saman-icons/react/sharp-outline'
 import { SpeakButton } from './SpeakButton'
 import { useMemo, useState, type FormEvent } from 'react'
@@ -69,6 +70,7 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
   >('pending')
   const [drillCorrectCount, setDrillCorrectCount] = useState(0)
   const [drillCompleted, setDrillCompleted] = useState(false)
+  const [isSheetOpen, setIsSheetOpen] = useState(false)
 
   const {
     isSupported: ttsSupported,
@@ -142,14 +144,14 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
   }
 
   return (
-    <Card elevation="low">
-      <Stack gap={4}>
+    <>
+      <Card elevation="low">
         <Stack
           direction="horizontal"
           justify="between"
           align="center"
           wrap="wrap"
-          gap={2}
+          gap={3}
         >
           <Stack gap={0.5}>
             <Heading level={2}>Targeted practice drill</Heading>
@@ -157,6 +159,39 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
               Fill-in-the-blank practice built from your recent mistakes.
             </Text>
           </Stack>
+          <Button
+            label="Practice drill"
+            variant="primary"
+            size="md"
+            icon={<Edit size={16} />}
+            onClick={() => setIsSheetOpen(true)}
+          />
+        </Stack>
+      </Card>
+
+      <BottomSheet
+        isOpen={isSheetOpen}
+        onOpenChange={(open) => {
+          setIsSheetOpen(open)
+          if (!open) stopSpeech()
+        }}
+        label="Targeted practice drill"
+        height="tall"
+      >
+        <Stack gap={4}>
+          <Stack
+            direction="horizontal"
+            justify="between"
+            align="center"
+            wrap="wrap"
+            gap={2}
+          >
+            <Stack gap={0.5}>
+              <Heading level={2}>Targeted practice drill</Heading>
+              <Text type="supporting">
+                Fill-in-the-blank practice built from your recent mistakes.
+              </Text>
+            </Stack>
           <SegmentedControl
             size="sm"
             value={activeDrillCategory}
@@ -211,7 +246,7 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
             <Button
               label="Start 5-sentence drill"
               variant="primary"
-              icon={<Sparkles size={16} />}
+              icon={<Edit size={16} />}
               onClick={() => void startDrill(activeDrillCategory)}
             />
           </Stack>
@@ -362,7 +397,8 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
             )}
           </Stack>
         ) : null}
-      </Stack>
-    </Card>
+        </Stack>
+      </BottomSheet>
+    </>
   )
 }
