@@ -231,7 +231,7 @@ export function DictionaryDrawer() {
                               ? 'secondary'
                               : 'ghost'
                           }
-                          icon={<VolumeUp size={15} />}
+                          icon={<VolumeUp size={16} />}
                           onClick={() => speak(result.word.german)}
                         />
                       ) : null}

@@ -203,7 +203,7 @@ export function AppShell({
                     label="Dictionary"
                     size="sm"
                     variant="secondary"
-                    icon={<Search size={15} />}
+                    icon={<Search size={16} />}
                     endContent={
                       <span {...stylex.props(styles.kbdWrap)}>
                         <Kbd keys="mod+k" />
@@ -222,7 +222,7 @@ export function AppShell({
                     isDisabled={identity.isLocalDev}
                     variant="ghost"
                     size="sm"
-                    icon={<Logout size={15} />}
+                    icon={<Logout size={16} />}
                     isIconOnly
                     tooltip={
                       identity.isLocalDev
@@ -258,7 +258,7 @@ export function AppShell({
             isDisabled={identity.isLocalDev}
             variant="ghost"
             size="sm"
-            icon={<Logout size={15} />}
+            icon={<Logout size={16} />}
             isIconOnly
             tooltip={
               identity.isLocalDev

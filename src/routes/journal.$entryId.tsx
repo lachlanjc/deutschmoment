@@ -69,7 +69,7 @@ function JournalEntryDetailPage() {
           label="Back to journal"
           variant="ghost"
           size="sm"
-          icon={<ArrowLeft size={15} />}
+          icon={<ArrowLeft size={16} />}
           onClick={() => void navigate({ to: '/journal' })}
         />
       </Stack>

@@ -89,7 +89,7 @@ export function WordsLibrary({
             placeholder="Search German, English, or lemma..."
             value={searchQuery}
             onChange={setSearchQuery}
-            startIcon={<Search size={15} />}
+            startIcon={<Search size={16} />}
             hasClear
           />
         </StackItem>

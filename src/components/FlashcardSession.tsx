@@ -170,7 +170,7 @@ export function FlashcardSession({
           <Button
             label="Open dictionary"
             variant="primary"
-            icon={<Book size={15} />}
+            icon={<Book size={16} />}
             onClick={onOpenDictionary}
           />
         }
@@ -188,7 +188,7 @@ export function FlashcardSession({
           <Button
             label="Practice all cards ahead"
             variant="secondary"
-            icon={<RotateCounterclockwise size={15} />}
+            icon={<RotateCounterclockwise size={16} />}
             onClick={() => {
               setFlippedCardId(null)
               onPracticeAhead()
@@ -223,7 +223,7 @@ export function FlashcardSession({
               tooltip="Listen (de-DE)"
               size="sm"
               variant={speakingText === cardSpeakText ? 'secondary' : 'ghost'}
-              icon={<VolumeUp size={15} />}
+              icon={<VolumeUp size={16} />}
               onClick={() => speak(cardSpeakText)}
             />
           ) : null}
@@ -365,7 +365,7 @@ export function FlashcardSession({
             label={`Easy (${formatIntervalPreview(currentCard, 'easy')})`}
             variant="secondary"
             size="lg"
-            icon={<Sparkles size={15} />}
+            icon={<Sparkles size={16} />}
             endContent={<Kbd keys="3" />}
             isDisabled={submittingRating}
             onClick={() => void triggerRate('easy')}

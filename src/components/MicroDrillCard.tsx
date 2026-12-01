@@ -212,7 +212,7 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
             <Button
               label="Start 5-sentence drill"
               variant="primary"
-              icon={<Sparkles size={15} />}
+              icon={<Sparkles size={16} />}
               onClick={() => void startDrill(activeDrillCategory)}
             />
           </Stack>
@@ -227,7 +227,7 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
               <Button
                 label="Generate new drill"
                 variant="primary"
-                icon={<Sparkles size={15} />}
+                icon={<Sparkles size={16} />}
                 onClick={() => void startDrill(drillSession.category)}
               />
               <Button
@@ -336,7 +336,7 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
                             ? 'secondary'
                             : 'ghost'
                         }
-                        icon={<VolumeUp size={15} />}
+                        icon={<VolumeUp size={16} />}
                         onClick={() => speak(currentDrillItem.fullSentence)}
                       />
                     ) : undefined

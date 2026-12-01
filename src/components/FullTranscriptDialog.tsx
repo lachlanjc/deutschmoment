@@ -112,7 +112,7 @@ export function FullTranscriptDialog({
                 tooltip={copiedFullView ? 'Copied' : 'Copy transcript'}
                 size="sm"
                 variant="ghost"
-                icon={copiedFullView ? <Check size={15} /> : <Copy size={15} />}
+                icon={copiedFullView ? <Check size={16} /> : <Copy size={16} />}
                 onClick={() => void handleCopyFullTranscript()}
               />
             }

@@ -405,7 +405,7 @@ export function EntryReviewCard({
                   tooltip="Full transcript view"
                   variant="ghost"
                   size="sm"
-                  icon={<Expand size={15} />}
+                  icon={<Expand size={16} />}
                   onClick={() => openFullView()}
                 />
               ) : null}
@@ -415,7 +415,7 @@ export function EntryReviewCard({
                   tooltip="Delete entry"
                   variant="ghost"
                   size="sm"
-                  icon={<Trash size={15} />}
+                  icon={<Trash size={16} />}
                   isLoading={deleting}
                   onClick={() => setIsDeleteConfirmOpen(true)}
                 />
