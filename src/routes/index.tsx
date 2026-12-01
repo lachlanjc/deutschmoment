@@ -15,7 +15,6 @@ import { useDictionary } from '../components/DictionaryContext'
 import { EntryReviewCard } from '../components/EntryReviewCard'
 import { PendingRecordingsList } from '../components/PendingRecordingsList'
 import { RecordingStudioCard } from '../components/RecordingStudioCard'
-import { SpeakingPromptCard } from '../components/SpeakingPromptCard'
 import {
   deletePendingRecording,
   listPendingRecordings,
@@ -260,13 +259,10 @@ function TodayPage() {
       </Stack>
 
       <RecordingStudioCard
-        isUploading={uploadingId !== null}
-        onRecordingComplete={handleRecordingComplete}
-      />
-
-      <SpeakingPromptCard
         date={todayDate}
         warmUpWords={warmUpWords}
+        isUploading={uploadingId !== null}
+        onRecordingComplete={handleRecordingComplete}
         onSelectWord={(german) => openDrawer({ initialQuery: german })}
       />
 
