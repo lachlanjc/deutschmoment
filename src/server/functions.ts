@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { and, desc, eq, inArray, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb } from '../db'
 import {
@@ -10,6 +10,7 @@ import {
   type MistakeRow,
   type WordRow,
 } from '../db/schema'
+import { buildLookupCandidates, findCachedWordMatch } from '../lib/dictionary-match'
 import { resolveMistakeSpan } from '../lib/highlight'
 import {
   computeActivityStrip,
@@ -84,6 +85,7 @@ export interface WordItem {
 }
 
 export interface InsightsData {
+  todayDate: string
   streaks: StreakStats
   totalEntries: number
   totalSecondsSpoken: number
@@ -594,7 +596,64 @@ export const deleteEntryFn = createServerFn({ method: 'POST' })
 const LookupWordSchema = z.object({
   query: z.string().trim().min(1).max(160),
   sourceEntryId: z.string().min(1).nullable().optional(),
+  refresh: z.boolean().optional(),
 })
+
+async function lookupAndUpsertWord(
+  userEmail: string,
+  query: string,
+  sourceEntryId: string | null,
+  refresh = false,
+): Promise<{ word: WordItem; isNew: boolean; fromCache: boolean }> {
+  const db = await getDb()
+
+  if (!refresh) {
+    const candidates = buildLookupCandidates(query)
+    if (candidates.length > 0) {
+      const candidateRows = await db
+        .select()
+        .from(words)
+        .where(
+          and(
+            eq(words.userEmail, userEmail),
+            or(
+              inArray(sql`lower(${words.lemma})`, candidates),
+              inArray(sql`lower(${words.german})`, candidates),
+              inArray(sql`lower(${words.english})`, candidates),
+            ),
+          ),
+        )
+
+      const cached = findCachedWordMatch(candidateRows, query)
+      if (cached) {
+        const nextLookupCount = cached.lookupCount + 1
+        const nextSourceEntryId = cached.sourceEntryId ?? sourceEntryId ?? null
+
+        await db
+          .update(words)
+          .set({
+            lookupCount: nextLookupCount,
+            sourceEntryId: nextSourceEntryId,
+          })
+          .where(and(eq(words.id, cached.id), eq(words.userEmail, userEmail)))
+
+        return {
+          word: toWordItem({
+            ...cached,
+            lookupCount: nextLookupCount,
+            sourceEntryId: nextSourceEntryId,
+          }),
+          isNew: false,
+          fromCache: true,
+        }
+      }
+    }
+  }
+
+  const lookup = await lookupWordWithAi(query)
+  const res = await upsertWordRecord(userEmail, lookup, sourceEntryId)
+  return { ...res, fromCache: false }
+}
 
 export const lookupWordFn = createServerFn({ method: 'POST' })
   .validator((input: unknown) => LookupWordSchema.parse(input))
@@ -617,8 +676,7 @@ export const lookupWordFn = createServerFn({ method: 'POST' })
       validSourceEntryId = found?.id ?? null
     }
 
-    const lookup = await lookupWordWithAi(data.query)
-    return upsertWordRecord(user.email, lookup, validSourceEntryId)
+    return lookupAndUpsertWord(user.email, data.query, validSourceEntryId, data.refresh)
   })
 
 const AddMistakeToWordsSchema = z.object({
@@ -648,8 +706,7 @@ export const addMistakeToWordsFn = createServerFn({ method: 'POST' })
       throw new Error('Mistake not found')
     }
 
-    const lookup = await lookupWordWithAi(mistake.correction)
-    return upsertWordRecord(user.email, lookup, data.entryId)
+    return lookupAndUpsertWord(user.email, mistake.correction, data.entryId)
   })
 
 export const getWordsFn = createServerFn({ method: 'GET' }).handler(
@@ -664,6 +721,7 @@ export const getWordsFn = createServerFn({ method: 'GET' }).handler(
 
     return {
       words: rows.map(toWordItem),
+      loadedAt: Date.now(),
     }
   },
 )
@@ -840,6 +898,7 @@ export const getInsightsFn = createServerFn({ method: 'GET' })
       .limit(12)
 
     return {
+      todayDate,
       streaks,
       totalEntries: entryRows.length,
       totalSecondsSpoken,

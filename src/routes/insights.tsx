@@ -6,7 +6,6 @@ import { Card } from '@astryxdesign/core/Card'
 import { Divider } from '@astryxdesign/core/Divider'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import {
@@ -14,7 +13,7 @@ import {
   radiusVars,
   spacingVars,
 } from '@astryxdesign/core/theme/tokens.stylex'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import {
   ArrowRight,
   BarChart,
@@ -22,7 +21,7 @@ import {
   Microphone,
   ArrowRotateClockwise,
 } from '@saman-icons/react/sharp-outline'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { badgeVariantForCategory } from '../components/EntryReviewCard'
 import { MISTAKE_CATEGORY_META, type MistakeCategory } from '../lib/mistakes'
 import { formatDuration, getLocalDateString } from '../lib/recorder'
@@ -115,32 +114,54 @@ const SERIES_COLORS = [
 ]
 
 export const Route = createFileRoute('/insights')({
+  loader: () => getInsightsFn({ data: { todayDate: getLocalDateString() } }),
   component: InsightsPage,
+  errorComponent: InsightsErrorView,
 })
 
+function InsightsErrorView({ error }: { error: Error }) {
+  const router = useRouter()
+  return (
+    <Banner
+      status="error"
+      title="Could not load insights"
+      description={error.message || 'Failed to load insights'}
+      endContent={
+        <Button
+          label="Reload"
+          size="sm"
+          variant="secondary"
+          icon={<ArrowRotateClockwise size={14} />}
+          onClick={() => void router.invalidate()}
+        />
+      }
+    />
+  )
+}
+
 function InsightsPage() {
+  const loaderData = Route.useLoaderData()
+  const router = useRouter()
   const navigate = useNavigate()
-  const [todayDate] = useState(() => getLocalDateString())
-  const [data, setData] = useState<InsightsData | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [data, setData] = useState<InsightsData>(loaderData)
   const [error, setError] = useState<string | null>(null)
 
-  const loadInsights = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await getInsightsFn({ data: { todayDate } })
-      setData(res)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load insights')
-    } finally {
-      setLoading(false)
-    }
-  }, [todayDate])
+  useEffect(() => {
+    setData(loaderData)
+  }, [loaderData])
 
   useEffect(() => {
-    void loadInsights()
-  }, [loadInsights])
+    const clientToday = getLocalDateString()
+    if (clientToday !== loaderData.todayDate) {
+      void getInsightsFn({ data: { todayDate: clientToday } })
+        .then((res) => setData(res))
+        .catch((err) =>
+          setError(
+            err instanceof Error ? err.message : 'Failed to load insights',
+          ),
+        )
+    }
+  }, [loaderData.todayDate])
 
   const topTrendCategories = useMemo<MistakeCategory[]>(() => {
     if (!data) return []
@@ -186,20 +207,13 @@ function InsightsPage() {
               size="sm"
               variant="secondary"
               icon={<ArrowRotateClockwise size={14} />}
-              onClick={() => void loadInsights()}
+              onClick={() => void router.invalidate()}
             />
           }
         />
       ) : null}
 
-      {loading ? (
-        <Card variant="muted">
-          <Stack direction="horizontal" gap={3} align="center">
-            <Spinner size="md" />
-            <Text type="supporting">Analyzing your journal trends...</Text>
-          </Stack>
-        </Card>
-      ) : !data || data.totalEntries === 0 ? (
+      {data.totalEntries === 0 ? (
         <EmptyState
           icon={<BarChart size={28} />}
           title="No insights yet"

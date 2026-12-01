@@ -5,7 +5,6 @@ import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import {
@@ -13,7 +12,7 @@ import {
   radiusVars,
   spacingVars,
 } from '@astryxdesign/core/theme/tokens.stylex'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import {
   Book,
   Microphone,
@@ -127,16 +126,39 @@ const styles = stylex.create({
 })
 
 export const Route = createFileRoute('/')({
+  loader: () => getTodayEntriesFn({ data: { date: getLocalDateString() } }),
   component: TodayPage,
+  errorComponent: TodayErrorView,
 })
 
-function TodayPage() {
-  const { openDrawer, setCurrentEntryId } = useDictionary()
-  const [todayDate] = useState(() => getLocalDateString())
+function TodayErrorView({ error }: { error: Error }) {
+  const router = useRouter()
+  return (
+    <Banner
+      status="error"
+      title="Could not load today’s entries"
+      description={error.message || 'Failed to load today’s entries'}
+      endContent={
+        <Button
+          label="Reload"
+          size="sm"
+          variant="secondary"
+          icon={<ArrowRotateClockwise size={14} />}
+          onClick={() => void router.invalidate()}
+        />
+      }
+    />
+  )
+}
 
-  const [entries, setEntries] = useState<ClientEntry[]>([])
-  const [savedTerms, setSavedTerms] = useState<string[]>([])
-  const [loadingEntries, setLoadingEntries] = useState(true)
+function TodayPage() {
+  const loaderData = Route.useLoaderData()
+  const router = useRouter()
+  const { openDrawer, setCurrentEntryId } = useDictionary()
+  const [todayDate, setTodayDate] = useState(loaderData.date)
+
+  const [entries, setEntries] = useState<ClientEntry[]>(loaderData.entries)
+  const [savedTerms, setSavedTerms] = useState<string[]>(loaderData.savedTerms)
   const [loadError, setLoadError] = useState<string | null>(null)
 
   const [pendingRecordings, setPendingRecordings] = useState<
@@ -159,22 +181,25 @@ function TodayPage() {
   const startedAtRef = useRef<number>(0)
   const mimeTypeRef = useRef<string>('audio/webm')
 
-  const loadToday = useCallback(async () => {
-    setLoadingEntries(true)
+  useEffect(() => {
+    setEntries(loaderData.entries)
+    setSavedTerms(loaderData.savedTerms)
+    setTodayDate(loaderData.date)
+  }, [loaderData])
+
+  const loadTodayForDate = useCallback(async (date: string) => {
     setLoadError(null)
     try {
-      const res = await getTodayEntriesFn({ data: { date: todayDate } })
+      const res = await getTodayEntriesFn({ data: { date } })
       setEntries(res.entries)
       setSavedTerms(res.savedTerms)
-      setCurrentEntryId(res.entries[0]?.id ?? null)
+      setTodayDate(res.date)
     } catch (err) {
       setLoadError(
         err instanceof Error ? err.message : 'Failed to load today’s entries',
       )
-    } finally {
-      setLoadingEntries(false)
     }
-  }, [setCurrentEntryId, todayDate])
+  }, [])
 
   const refreshPending = useCallback(async () => {
     try {
@@ -186,12 +211,19 @@ function TodayPage() {
   }, [])
 
   useEffect(() => {
-    void loadToday()
+    const clientToday = getLocalDateString()
+    if (clientToday !== loaderData.date) {
+      void loadTodayForDate(clientToday)
+    }
     void refreshPending()
+  }, [loadTodayForDate, loaderData.date, refreshPending])
+
+  useEffect(() => {
+    setCurrentEntryId(entries[0]?.id ?? null)
     return () => {
       setCurrentEntryId(null)
     }
-  }, [loadToday, refreshPending, setCurrentEntryId])
+  }, [entries, setCurrentEntryId])
 
   useEffect(() => {
     const urls: Record<string, string> = {}
@@ -265,6 +297,7 @@ function TodayPage() {
         setEntries((prev) =>
           prev.map((e) => (e.id === readyEntry.id ? readyEntry : e)),
         )
+        void router.invalidate()
       } catch {
         setEntries((prev) =>
           prev.map((e) =>
@@ -273,7 +306,7 @@ function TodayPage() {
         )
       }
     },
-    [setCurrentEntryId],
+    [router, setCurrentEntryId],
   )
 
   const uploadPendingRecording = useCallback(
@@ -453,6 +486,7 @@ function TodayPage() {
   const handleRetryEntry = async (entryId: string) => {
     const { entry } = await retryEntryProcessingFn({ data: { entryId } })
     setEntries((prev) => prev.map((e) => (e.id === entry.id ? entry : e)))
+    void router.invalidate()
   }
 
   const handleDeleteEntry = async (entryId: string) => {
@@ -462,6 +496,7 @@ function TodayPage() {
       setCurrentEntryId(next[0]?.id ?? null)
       return next
     })
+    void router.invalidate()
   }
 
   const handleWordSaved = (terms: string[]) => {
@@ -634,20 +669,13 @@ function TodayPage() {
               size="sm"
               variant="secondary"
               icon={<ArrowRotateClockwise size={14} />}
-              onClick={() => void loadToday()}
+              onClick={() => void loadTodayForDate(todayDate)}
             />
           }
         />
       ) : null}
 
-      {loadingEntries ? (
-        <Card variant="muted">
-          <Stack direction="horizontal" gap={3} align="center">
-            <Spinner size="md" />
-            <Text type="supporting">Loading today’s journal entries...</Text>
-          </Stack>
-        </Card>
-      ) : entries.length === 0 ? (
+      {entries.length === 0 ? (
         <EmptyState
           icon={<Microphone size={28} />}
           title="No entries yet today"

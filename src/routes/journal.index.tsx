@@ -5,18 +5,17 @@ import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { colorVars, spacingVars } from '@astryxdesign/core/theme/tokens.stylex'
-import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { Link, createFileRoute, useNavigate, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import {
   CalendarDays,
   ChevronRight,
   Microphone,
   ArrowRotateClockwise,
 } from '@saman-icons/react/sharp-outline'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { formatDuration } from '../lib/recorder'
 import {
   getJournalEntriesFn,
@@ -48,8 +47,30 @@ const styles = stylex.create({
 })
 
 export const Route = createFileRoute('/journal/')({
+  loader: () => getJournalEntriesFn(),
   component: JournalPage,
+  errorComponent: JournalErrorView,
 })
+
+function JournalErrorView({ error }: { error: Error }) {
+  const router = useRouter()
+  return (
+    <Banner
+      status="error"
+      title="Could not load journal"
+      description={error.message || 'Failed to load journal'}
+      endContent={
+        <Button
+          label="Retry"
+          size="sm"
+          variant="secondary"
+          icon={<ArrowRotateClockwise size={14} />}
+          onClick={() => void router.invalidate()}
+        />
+      }
+    />
+  )
+}
 
 function formatDayHeading(dateStr: string): string {
   const dt = new Date(`${dateStr}T12:00:00`)
@@ -94,26 +115,7 @@ function statusBadge(entry: JournalEntrySummary) {
 
 function JournalPage() {
   const navigate = useNavigate()
-  const [entries, setEntries] = useState<JournalEntrySummary[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  const loadJournal = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await getJournalEntriesFn()
-      setEntries(res.entries)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load journal')
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    void loadJournal()
-  }, [loadJournal])
+  const { entries } = Route.useLoaderData()
 
   const groupedByDay = useMemo(() => {
     const map = new Map<string, JournalEntrySummary[]>()
@@ -144,31 +146,7 @@ function JournalPage() {
         />
       </Stack>
 
-      {error ? (
-        <Banner
-          status="error"
-          title="Could not load journal"
-          description={error}
-          endContent={
-            <Button
-              label="Retry"
-              size="sm"
-              variant="secondary"
-              icon={<ArrowRotateClockwise size={14} />}
-              onClick={() => void loadJournal()}
-            />
-          }
-        />
-      ) : null}
-
-      {loading ? (
-        <Card variant="muted">
-          <Stack direction="horizontal" gap={3} align="center">
-            <Spinner size="md" />
-            <Text type="supporting">Opening your journal...</Text>
-          </Stack>
-        </Card>
-      ) : groupedByDay.length === 0 ? (
+      {groupedByDay.length === 0 ? (
         <EmptyState
           icon={<CalendarDays size={28} />}
           title="Your journal is empty"

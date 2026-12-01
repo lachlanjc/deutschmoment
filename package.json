@@ -18,7 +18,6 @@
   },
   "dependencies": {
     "@astryxdesign/core": "latest",
-    "@astryxdesign/theme-neutral": "latest",
     "@google/genai": "latest",
     "@libsql/client": "latest",
     "@saman-icons/react": "1.1.0",

@@ -6,7 +6,6 @@ import { Card } from '@astryxdesign/core/Card'
 import { Divider } from '@astryxdesign/core/Divider'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Tab, TabList } from '@astryxdesign/core/TabList'
 import { Table, proportional, type TableColumn } from '@astryxdesign/core/Table'
@@ -17,7 +16,7 @@ import {
   radiusVars,
   spacingVars,
 } from '@astryxdesign/core/theme/tokens.stylex'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import {
   BookMarked,
   Book,
@@ -111,8 +110,30 @@ const styles = stylex.create({
 })
 
 export const Route = createFileRoute('/words')({
+  loader: () => getWordsFn(),
   component: WordsPage,
+  errorComponent: WordsErrorView,
 })
+
+function WordsErrorView({ error }: { error: Error }) {
+  const router = useRouter()
+  return (
+    <Banner
+      status="error"
+      title="Something went wrong"
+      description={error.message || 'Failed to load words'}
+      endContent={
+        <Button
+          label="Reload"
+          size="sm"
+          variant="secondary"
+          icon={<ArrowRotateClockwise size={14} />}
+          onClick={() => void router.invalidate()}
+        />
+      }
+    />
+  )
+}
 
 function formatDueBadge(word: WordItem, now: number) {
   if (isWordDue(word.dueAt, now)) {
@@ -126,16 +147,22 @@ function formatDueBadge(word: WordItem, now: number) {
 }
 
 function WordsPage() {
+  const loaderData = Route.useLoaderData()
+  const router = useRouter()
   const navigate = useNavigate()
   const { openDrawer, isOpen: drawerOpen } = useDictionary()
   const [activeTab, setActiveTab] = useState<'flashcards' | 'words'>(
     'flashcards',
   )
-  const [wordsList, setWordsList] = useState<WordItem[]>([])
-  const [loading, setLoading] = useState(true)
+  const [wordsList, setWordsList] = useState<WordItem[]>(loaderData.words)
+  const [loadedAt, setLoadedAt] = useState<number>(loaderData.loadedAt)
   const [error, setError] = useState<string | null>(null)
 
-  const [sessionQueue, setSessionQueue] = useState<string[]>([])
+  const [sessionQueue, setSessionQueue] = useState<string[]>(() =>
+    loaderData.words
+      .filter((w) => isWordDue(w.dueAt, loaderData.loadedAt))
+      .map((w) => w.id),
+  )
   const [isFlipped, setIsFlipped] = useState(false)
   const [submittingRating, setSubmittingRating] = useState(false)
   const [reviewedCount, setReviewedCount] = useState(0)
@@ -143,37 +170,25 @@ function WordsPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [posFilter, setPosFilter] = useState<string>('all')
 
-  const loadWords = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await getWordsFn()
-      setWordsList(res.words)
-      const now = Date.now()
-      const dueIds = res.words
-        .filter((w) => isWordDue(w.dueAt, now))
-        .map((w) => w.id)
-      setSessionQueue(dueIds)
-      setIsFlipped(false)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load words')
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
   useEffect(() => {
-    void loadWords()
-  }, [loadWords])
+    setWordsList(loaderData.words)
+    setLoadedAt(loaderData.loadedAt)
+    setSessionQueue(
+      loaderData.words
+        .filter((w) => isWordDue(w.dueAt, loaderData.loadedAt))
+        .map((w) => w.id),
+    )
+    setIsFlipped(false)
+  }, [loaderData])
 
   // Refresh word list when dictionary drawer closes in case new words were added
   const prevDrawerOpenRef = useRef(drawerOpen)
   useEffect(() => {
     if (prevDrawerOpenRef.current && !drawerOpen) {
-      void loadWords()
+      void router.invalidate()
     }
     prevDrawerOpenRef.current = drawerOpen
-  }, [drawerOpen, loadWords])
+  }, [drawerOpen, router])
 
   const wordById = useMemo(() => {
     const map = new Map<string, WordItem>()
@@ -188,10 +203,10 @@ function WordsPage() {
     [currentCard],
   )
 
-  const dueCount = useMemo(() => {
-    const now = Date.now()
-    return wordsList.filter((w) => isWordDue(w.dueAt, now)).length
-  }, [wordsList])
+  const dueCount = useMemo(
+    () => wordsList.filter((w) => isWordDue(w.dueAt, loadedAt)).length,
+    [loadedAt, wordsList],
+  )
 
   const handleRate = useCallback(
     async (rating: SrsRating) => {
@@ -285,7 +300,7 @@ function WordsPage() {
     })
   }, [posFilter, searchQuery, wordsList])
 
-  const now = Date.now()
+  const now = loadedAt
 
   const tableColumns: Array<TableColumn<WordItem & Record<string, unknown>>> = [
     {
@@ -421,28 +436,20 @@ function WordsPage() {
               size="sm"
               variant="secondary"
               icon={<ArrowRotateClockwise size={14} />}
-              onClick={() => void loadWords()}
+              onClick={() => void router.invalidate()}
             />
           }
         />
       ) : null}
 
-      {loading ? (
-        <Card variant="muted">
-          <Stack direction="horizontal" gap={3} align="center">
-            <Spinner size="md" />
-            <Text type="supporting">Loading your vocabulary deck...</Text>
-          </Stack>
-        </Card>
-      ) : (
-        <div
-          id={
-            activeTab === 'flashcards'
-              ? 'words-panel-flashcards'
-              : 'words-panel-words'
-          }
-          role="tabpanel"
-        >
+      <div
+        id={
+          activeTab === 'flashcards'
+            ? 'words-panel-flashcards'
+            : 'words-panel-words'
+        }
+        role="tabpanel"
+      >
           {activeTab === 'flashcards' ? (
             wordsList.length === 0 ? (
               <EmptyState
@@ -707,7 +714,6 @@ function WordsPage() {
             </Stack>
           )}
         </div>
-      )}
     </Stack>
   )
 }

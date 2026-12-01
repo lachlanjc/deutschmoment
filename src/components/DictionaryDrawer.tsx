@@ -6,14 +6,14 @@ import { Card } from '@astryxdesign/core/Card'
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
 import { Divider } from '@astryxdesign/core/Divider'
 import { Drawer, DrawerHeader } from '@astryxdesign/core/Drawer'
-import { Heading } from '@astryxdesign/core/Heading'
+import { IconButton } from '@astryxdesign/core/IconButton'
 import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
 import { Spinner } from '@astryxdesign/core/Spinner'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { colorVars, spacingVars } from '@astryxdesign/core/theme/tokens.stylex'
-import { Book, Search } from '@saman-icons/react/sharp-outline'
+import { ArrowRotateClockwise, Search } from '@saman-icons/react/sharp-outline'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { lookupWordFn, type WordItem } from '../server/functions'
 import { useDictionary } from './DictionaryContext'
@@ -92,10 +92,11 @@ export function DictionaryDrawer() {
   const [result, setResult] = useState<{
     word: WordItem
     isNew: boolean
+    fromCache: boolean
   } | null>(null)
 
   const performLookup = useCallback(
-    async (rawQuery: string) => {
+    async (rawQuery: string, opts?: { refresh?: boolean }) => {
       const trimmed = rawQuery.trim()
       if (!trimmed) return
       setLoading(true)
@@ -106,6 +107,7 @@ export function DictionaryDrawer() {
             query: trimmed,
             sourceEntryId:
               linkToEntry && currentEntryId ? currentEntryId : null,
+            refresh: opts?.refresh,
           },
         })
         setResult(res)
@@ -228,7 +230,12 @@ export function DictionaryDrawer() {
                           {result.word.english}
                         </Text>
                       </Stack>
-                      <Stack direction="horizontal" gap={1.5} wrap="wrap">
+                      <Stack
+                        direction="horizontal"
+                        gap={1.5}
+                        wrap="wrap"
+                        align="center"
+                      >
                         {result.word.gender ? (
                           <Badge
                             variant={genderBadgeVariant(result.word.gender)}
@@ -245,6 +252,23 @@ export function DictionaryDrawer() {
                             result.isNew
                               ? 'Added to words'
                               : `Looked up ${result.word.lookupCount}×`
+                          }
+                        />
+                        <IconButton
+                          label="Refresh definition"
+                          tooltip={
+                            result.fromCache
+                              ? 'Loaded from saved words · click to refresh via AI'
+                              : 'Refresh definition via AI'
+                          }
+                          size="sm"
+                          variant="ghost"
+                          icon={<ArrowRotateClockwise size={14} />}
+                          isDisabled={loading}
+                          onClick={() =>
+                            void performLookup(result.word.german, {
+                              refresh: true,
+                            })
                           }
                         />
                       </Stack>
@@ -286,7 +310,9 @@ export function DictionaryDrawer() {
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => setResult({ word: item, isNew: false })}
+                        onClick={() =>
+                          setResult({ word: item, isNew: false, fromCache: true })
+                        }
                         {...stylex.props(styles.recentButton)}
                       >
                         <Stack
