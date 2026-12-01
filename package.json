@@ -24,10 +24,7 @@
     "@libsql/client": "latest",
     "@saman-icons/react": "1.1.0",
     "@stylexjs/stylex": "latest",
-    "@tanstack/react-devtools": "^0.7.0",
     "@tanstack/react-router": "^1.170.46",
-    "@tanstack/react-router-devtools": "^1.167.4",
-    "@tanstack/react-router-ssr-query": "^1.167.3",
     "@tanstack/react-start": "^1.170.0",
     "@tanstack/router-plugin": "^1.170.0",
     "drizzle-orm": "latest",
@@ -40,8 +37,6 @@
     "@cloudflare/vite-plugin": "latest",
     "@stylexjs/unplugin": "latest",
     "@tanstack/eslint-config": "^0.3.2",
-    "@testing-library/dom": "^10.4.1",
-    "@testing-library/react": "^16.3.0",
     "@types/bun": "^1.2.22",
     "@types/node": "22.10.2",
     "@types/react": "^19.1.13",
@@ -49,11 +44,9 @@
     "@typescript/native": "npm:typescript@^7.0.2",
     "@vitejs/plugin-react": "^6.0.1",
     "drizzle-kit": "latest",
-    "jsdom": "^27.0.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.0.14",
     "vitest": "^5.1.1",
-    "web-vitals": "^5.1.0",
     "wrangler": "latest"
   }
 }
