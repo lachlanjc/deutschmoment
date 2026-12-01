@@ -13,8 +13,9 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { colorVars, spacingVars } from '@astryxdesign/core/theme/tokens.stylex'
-import { ArrowRotateClockwise, Search } from '@saman-icons/react/sharp-outline'
+import { ArrowRotateClockwise, Search, VolumeUp } from '@saman-icons/react/sharp-outline'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { stripEnglishGloss, useGermanSpeech } from '../lib/tts'
 import { lookupWordFn, type WordItem } from '../server/functions'
 import { useDictionary } from './DictionaryContext'
 
@@ -94,6 +95,12 @@ export function DictionaryDrawer() {
     isNew: boolean
     fromCache: boolean
   } | null>(null)
+  const { isSupported: ttsSupported, speakingText, speak, stop } =
+    useGermanSpeech()
+
+  useEffect(() => {
+    if (!isOpen) stop()
+  }, [isOpen, stop])
 
   const performLookup = useCallback(
     async (rawQuery: string, opts?: { refresh?: boolean }) => {
@@ -136,6 +143,16 @@ export function DictionaryDrawer() {
     void performLookup(query)
   }
 
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)')
+    const update = () => setIsMobile(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+
   return (
     <Drawer
       isOpen={isOpen}
@@ -143,7 +160,7 @@ export function DictionaryDrawer() {
         if (!open) closeDrawer()
       }}
       side="end"
-      width={440}
+      width={isMobile ? undefined : 440}
       hasScrim={false}
       label="German-English quick dictionary"
     >
@@ -223,9 +240,25 @@ export function DictionaryDrawer() {
                       gap={2}
                     >
                       <Stack gap={1}>
-                        <div {...stylex.props(styles.germanHead)}>
-                          {result.word.german}
-                        </div>
+                        <Stack direction="horizontal" gap={1.5} align="center">
+                          <div {...stylex.props(styles.germanHead)}>
+                            {result.word.german}
+                          </div>
+                          {ttsSupported ? (
+                            <IconButton
+                              label="Listen to pronunciation"
+                              tooltip="Listen (de-DE)"
+                              size="sm"
+                              variant={
+                                speakingText === result.word.german
+                                  ? 'secondary'
+                                  : 'ghost'
+                              }
+                              icon={<VolumeUp size={15} />}
+                              onClick={() => speak(result.word.german)}
+                            />
+                          ) : null}
+                        </Stack>
                         <Text type="large" weight="medium" color="secondary">
                           {result.word.english}
                         </Text>
@@ -292,7 +325,31 @@ export function DictionaryDrawer() {
 
                     {result.word.example ? (
                       <div {...stylex.props(styles.exampleBox)}>
-                        <Text type="body">{result.word.example}</Text>
+                        <Stack
+                          direction="horizontal"
+                          justify="between"
+                          align="start"
+                          gap={2}
+                        >
+                          <Text type="body">{result.word.example}</Text>
+                          {ttsSupported ? (
+                            <IconButton
+                              label="Listen to example"
+                              tooltip="Listen to example"
+                              size="sm"
+                              variant={
+                                speakingText ===
+                                stripEnglishGloss(result.word.example)
+                                  ? 'secondary'
+                                  : 'ghost'
+                              }
+                              icon={<VolumeUp size={14} />}
+                              onClick={() =>
+                                speak(stripEnglishGloss(result.word.example!))
+                              }
+                            />
+                          ) : null}
+                        </Stack>
                       </div>
                     ) : null}
                   </Stack>

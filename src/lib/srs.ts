@@ -21,6 +21,7 @@ export interface WordPromptInput {
 export interface FlashcardPrompt {
   modeLabel: string
   prompt: string
+  promptSpeakText: string | null
   hint: string | null
   answerPrimary: string
   answerSecondary: string
@@ -138,6 +139,7 @@ export function buildFlashcardPrompt(word: WordPromptInput): FlashcardPrompt {
       return {
         modeLabel: 'EN → DE · article & plural',
         prompt: word.english,
+        promptSpeakText: null,
         hint: 'Recall the German noun with its article and plural',
         answerPrimary: fullNoun,
         answerSecondary: word.english,
@@ -149,6 +151,7 @@ export function buildFlashcardPrompt(word: WordPromptInput): FlashcardPrompt {
     return {
       modeLabel: 'Article & plural',
       prompt: bareNoun,
+      promptSpeakText: bareNoun,
       hint: 'Name the gender (der/die/das), plural, and meaning',
       answerPrimary: fullNoun,
       answerSecondary: word.english,
@@ -162,6 +165,7 @@ export function buildFlashcardPrompt(word: WordPromptInput): FlashcardPrompt {
       return {
         modeLabel: 'EN → DE · verb',
         prompt: word.english,
+        promptSpeakText: null,
         hint: 'Recall the German verb and its Perfekt auxiliary + participle',
         answerPrimary: word.german,
         answerSecondary: word.english,
@@ -173,6 +177,7 @@ export function buildFlashcardPrompt(word: WordPromptInput): FlashcardPrompt {
     return {
       modeLabel: 'Verb forms · aux + participle',
       prompt: word.german,
+      promptSpeakText: word.german,
       hint: 'Recall the 3rd-person present, Präteritum, and Perfekt',
       answerPrimary: word.verbForms ?? word.german,
       answerSecondary: word.english,
@@ -185,6 +190,7 @@ export function buildFlashcardPrompt(word: WordPromptInput): FlashcardPrompt {
     return {
       modeLabel: 'EN → DE',
       prompt: word.english,
+      promptSpeakText: null,
       hint: word.partOfSpeech ? `Part of speech: ${word.partOfSpeech}` : null,
       answerPrimary: word.german,
       answerSecondary: word.english,
@@ -196,6 +202,7 @@ export function buildFlashcardPrompt(word: WordPromptInput): FlashcardPrompt {
   return {
     modeLabel: 'DE → EN',
     prompt: word.german,
+    promptSpeakText: word.german,
     hint: word.partOfSpeech ? `Part of speech: ${word.partOfSpeech}` : null,
     answerPrimary: word.english,
     answerSecondary: word.german,

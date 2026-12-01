@@ -6,6 +6,7 @@ import { Card } from '@astryxdesign/core/Card'
 import { Divider } from '@astryxdesign/core/Divider'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
+import { IconButton } from '@astryxdesign/core/IconButton'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Tab, TabList } from '@astryxdesign/core/TabList'
 import { Table, proportional, type TableColumn } from '@astryxdesign/core/Table'
@@ -27,6 +28,7 @@ import {
   Search,
   Sparkles,
   Trash,
+  VolumeUp,
 } from '@saman-icons/react/sharp-outline'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDictionary } from '../components/DictionaryContext'
@@ -36,6 +38,7 @@ import {
   isWordDue,
   type SrsRating,
 } from '../lib/srs'
+import { stripEnglishGloss, useGermanSpeech } from '../lib/tts'
 import {
   deleteWordFn,
   getWordsFn,
@@ -203,6 +206,18 @@ function WordsPage() {
     () => (currentCard ? buildFlashcardPrompt(currentCard) : null),
     [currentCard],
   )
+  const { isSupported: ttsSupported, speakingText, speak, stop } =
+    useGermanSpeech()
+  const cardSpeakText =
+    currentCard && currentPrompt
+      ? isFlipped
+        ? currentCard.german
+        : currentPrompt.promptSpeakText
+      : null
+
+  useEffect(() => {
+    stop()
+  }, [currentCard?.id, stop])
 
   const dueCount = useMemo(
     () => wordsList.filter((w) => isWordDue(w.dueAt, loadedAt)).length,
@@ -351,6 +366,16 @@ function WordsPage() {
       width: proportional(1, { minWidth: 90 }),
       renderCell: (row) => (
         <Stack direction="horizontal" gap={1} justify="end">
+          {ttsSupported ? (
+            <IconButton
+              label="Listen to pronunciation"
+              tooltip="Listen (de-DE)"
+              variant={speakingText === row.german ? 'secondary' : 'ghost'}
+              size="sm"
+              icon={<VolumeUp size={14} />}
+              onClick={() => speak(row.german)}
+            />
+          ) : null}
           {row.sourceEntryId ? (
             <Button
               label="Open source entry"
@@ -480,7 +505,21 @@ function WordsPage() {
                     {sessionQueue.length === 1 ? 'card' : 'cards'} remaining ·{' '}
                     {reviewedCount} reviewed this session
                   </Text>
-                  <Badge variant="neutral" label={currentPrompt.modeLabel} />
+                  <Stack direction="horizontal" gap={1.5} align="center">
+                    {ttsSupported && cardSpeakText ? (
+                      <IconButton
+                        label="Listen to pronunciation"
+                        tooltip="Listen (de-DE)"
+                        size="sm"
+                        variant={
+                          speakingText === cardSpeakText ? 'secondary' : 'ghost'
+                        }
+                        icon={<VolumeUp size={15} />}
+                        onClick={() => speak(cardSpeakText)}
+                      />
+                    ) : null}
+                    <Badge variant="neutral" label={currentPrompt.modeLabel} />
+                  </Stack>
                 </Stack>
 
                 <button
@@ -526,34 +565,52 @@ function WordsPage() {
                 </button>
 
                 {isFlipped ? (
-                  <Stack
-                    direction="horizontal"
-                    justify="center"
-                    gap={3}
-                    wrap="wrap"
-                  >
-                    <Button
-                      label={`Again (${formatIntervalPreview(currentCard, 'again')})`}
-                      variant="destructive"
-                      size="lg"
-                      isDisabled={submittingRating}
-                      onClick={() => void handleRate('again')}
-                    />
-                    <Button
-                      label={`Good (${formatIntervalPreview(currentCard, 'good')})`}
-                      variant="primary"
-                      size="lg"
-                      isDisabled={submittingRating}
-                      onClick={() => void handleRate('good')}
-                    />
-                    <Button
-                      label={`Easy (${formatIntervalPreview(currentCard, 'easy')})`}
-                      variant="secondary"
-                      size="lg"
-                      icon={<Sparkles size={15} />}
-                      isDisabled={submittingRating}
-                      onClick={() => void handleRate('easy')}
-                    />
+                  <Stack gap={3} align="center">
+                    {ttsSupported && currentPrompt.example ? (
+                      <Button
+                        label={
+                          speakingText ===
+                          stripEnglishGloss(currentPrompt.example)
+                            ? 'Stop example'
+                            : 'Listen to example'
+                        }
+                        variant="ghost"
+                        size="sm"
+                        icon={<VolumeUp size={14} />}
+                        onClick={() =>
+                          speak(stripEnglishGloss(currentPrompt.example!))
+                        }
+                      />
+                    ) : null}
+                    <Stack
+                      direction="horizontal"
+                      justify="center"
+                      gap={3}
+                      wrap="wrap"
+                    >
+                      <Button
+                        label={`Again (${formatIntervalPreview(currentCard, 'again')})`}
+                        variant="destructive"
+                        size="lg"
+                        isDisabled={submittingRating}
+                        onClick={() => void handleRate('again')}
+                      />
+                      <Button
+                        label={`Good (${formatIntervalPreview(currentCard, 'good')})`}
+                        variant="primary"
+                        size="lg"
+                        isDisabled={submittingRating}
+                        onClick={() => void handleRate('good')}
+                      />
+                      <Button
+                        label={`Easy (${formatIntervalPreview(currentCard, 'easy')})`}
+                        variant="secondary"
+                        size="lg"
+                        icon={<Sparkles size={15} />}
+                        isDisabled={submittingRating}
+                        onClick={() => void handleRate('easy')}
+                      />
+                    </Stack>
                   </Stack>
                 ) : (
                   <Stack direction="horizontal" justify="center">
@@ -698,13 +755,29 @@ function WordsPage() {
                             ) : (
                               <span />
                             )}
-                            <Button
-                              label="Remove"
-                              size="sm"
-                              variant="ghost"
-                              icon={<Trash size={14} />}
-                              onClick={() => void handleDeleteWord(word.id)}
-                            />
+                            <Stack direction="horizontal" gap={1.5} align="center">
+                              {ttsSupported ? (
+                                <IconButton
+                                  label="Listen to pronunciation"
+                                  tooltip="Listen (de-DE)"
+                                  size="sm"
+                                  variant={
+                                    speakingText === word.german
+                                      ? 'secondary'
+                                      : 'ghost'
+                                  }
+                                  icon={<VolumeUp size={14} />}
+                                  onClick={() => speak(word.german)}
+                                />
+                              ) : null}
+                              <Button
+                                label="Remove"
+                                size="sm"
+                                variant="ghost"
+                                icon={<Trash size={14} />}
+                                onClick={() => void handleDeleteWord(word.id)}
+                              />
+                            </Stack>
                           </Stack>
                         </Stack>
                       </Card>
