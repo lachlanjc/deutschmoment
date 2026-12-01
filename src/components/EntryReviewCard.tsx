@@ -33,7 +33,7 @@ import {
   RotateClockwise,
   Trash,
 } from '@saman-icons/react/sharp-outline'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { buildHighlightedSegments } from '../lib/highlight'
 import {
   MISTAKE_CATEGORY_META,
@@ -266,6 +266,22 @@ export function EntryReviewCard({
     entry.correctedText ? 'corrected' : 'verbatim',
   )
   const [copiedFullView, setCopiedFullView] = useState(false)
+  const mistakeItemRefs = useRef<Map<string, HTMLLIElement>>(new Map())
+
+  const selectMistake = (mistakeId: string, shouldScroll = false) => {
+    const nextId = selectedMistakeId === mistakeId ? null : mistakeId
+    setSelectedMistakeId(nextId)
+    if (shouldScroll && nextId) {
+      const el = mistakeItemRefs.current.get(nextId)
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      el?.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'nearest',
+      })
+    }
+  }
 
   const savedSet = useMemo(
     () => new Set(savedTerms.map((t) => t.toLowerCase())),
@@ -594,11 +610,7 @@ export function EntryReviewCard({
                         <button
                           key={`${seg.mistake.id}-${idx}`}
                           type="button"
-                          onClick={() =>
-                            setSelectedMistakeId((prev) =>
-                              prev === seg.mistake?.id ? null : seg.mistake!.id,
-                            )
-                          }
+                          onClick={() => selectMistake(seg.mistake!.id, true)}
                           {...stylex.props(
                             styles.highlightSpan,
                             highlightStyleForCategory(seg.mistake.category),
@@ -659,13 +671,7 @@ export function EntryReviewCard({
                           <button
                             key={`v-${seg.mistake.id}-${idx}`}
                             type="button"
-                            onClick={() =>
-                              setSelectedMistakeId((prev) =>
-                                prev === seg.mistake?.id
-                                  ? null
-                                  : seg.mistake!.id,
-                              )
-                            }
+                            onClick={() => selectMistake(seg.mistake!.id, true)}
                             {...stylex.props(
                               styles.highlightSpan,
                               highlightStyleForCategory(seg.mistake.category),
@@ -710,8 +716,16 @@ export function EntryReviewCard({
                           <ListItem
                             key={mistake.id}
                             itemKey={mistake.id}
+                            ref={(el) => {
+                              if (el) {
+                                mistakeItemRefs.current.set(mistake.id, el)
+                              } else {
+                                mistakeItemRefs.current.delete(mistake.id)
+                              }
+                            }}
                             align="first-line"
                             isSelected={isFocused}
+                            onClick={() => selectMistake(mistake.id, false)}
                             xstyle={styles.mistakeListItem}
                             label={
                               <Stack gap={1.5} align="start">
@@ -768,7 +782,10 @@ export function EntryReviewCard({
                                   }
                                   isDisabled={alreadySaved}
                                   isLoading={addingMistakeId === mistake.id}
-                                  onClick={() => void handleAddWord(mistake)}
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    void handleAddWord(mistake)
+                                  }}
                                 />
                               ) : undefined
                             }
