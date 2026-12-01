@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --port 3000",
-    "build": "vite build",
+    "build": "bun run theme:build && vite build",
+    "theme:build": "bunx @astryxdesign/cli theme build src/theme/notebookTheme.ts",
+    "theme:check": "bunx @astryxdesign/cli theme build src/theme/notebookTheme.ts --check",
     "preview": "vite preview",
     "deploy": "bun run build && bunx wrangler deploy",
     "cf-typegen": "bunx wrangler types",

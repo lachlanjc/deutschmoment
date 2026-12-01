@@ -9,7 +9,7 @@ import { AppShell } from '../components/AppShell'
 import { DictionaryProvider } from '../components/DictionaryContext'
 import { DictionaryDrawer } from '../components/DictionaryDrawer'
 import { getAuthContextFn } from '../server/entries'
-import { notebookTheme } from '../theme/notebookTheme'
+import { notebookTheme } from '../theme/notebook'
 import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
