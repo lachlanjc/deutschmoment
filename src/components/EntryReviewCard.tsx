@@ -21,7 +21,7 @@ import {
   RotateClockwise,
   Trash,
 } from '@saman-icons/react/sharp-outline'
-import { useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useMemo, useRef, useState } from 'react'
 import { buildHighlightedSegments, type TextSegment } from '../lib/highlight'
 import { MISTAKE_CATEGORY_META, type MistakeCategory } from '../lib/mistakes'
 import { formatDuration } from '../lib/recorder'
@@ -34,7 +34,13 @@ import {
 import { addMistakeToWordsFn } from '../server/words'
 import { CorrectionsList } from './CorrectionsList'
 import { useDictionary } from './DictionaryContext'
-import { FullTranscriptDialog, type FullViewTab } from './FullTranscriptDialog'
+import type { FullViewTab } from './FullTranscriptDialog'
+
+const LazyFullTranscriptDialog = lazy(() =>
+  import('./FullTranscriptDialog').then((m) => ({
+    default: m.FullTranscriptDialog,
+  })),
+)
 
 export { badgeVariantForCategory } from './mistakeBadge'
 
@@ -614,17 +620,19 @@ export function EntryReviewCard({
         </Stack>
       </Card>
 
-      {hasTranscript ? (
-        <FullTranscriptDialog
-          entryId={entry.id}
-          subtitle={`${formatEntryTime(entry.createdAt)} · ${formatDuration(entry.durationSeconds)}`}
-          correctedText={entry.correctedText}
-          transcript={entry.transcript}
-          isOpen={isFullViewOpen}
-          initialTab={fullViewInitialTab}
-          onOpenChange={setIsFullViewOpen}
-          renderClickableText={renderClickableText}
-        />
+      {hasTranscript && isFullViewOpen ? (
+        <Suspense fallback={null}>
+          <LazyFullTranscriptDialog
+            entryId={entry.id}
+            subtitle={`${formatEntryTime(entry.createdAt)} · ${formatDuration(entry.durationSeconds)}`}
+            correctedText={entry.correctedText}
+            transcript={entry.transcript}
+            isOpen={isFullViewOpen}
+            initialTab={fullViewInitialTab}
+            onOpenChange={setIsFullViewOpen}
+            renderClickableText={renderClickableText}
+          />
+        </Suspense>
       ) : null}
 
       {onDeleteEntry ? (

@@ -3,7 +3,6 @@ import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { Heading } from '@astryxdesign/core/Heading'
-import { IconButton } from '@astryxdesign/core/IconButton'
 import { ProgressBar } from '@astryxdesign/core/ProgressBar'
 import {
   SegmentedControl,

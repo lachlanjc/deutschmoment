@@ -16,15 +16,10 @@ import {
   BookMarked,
   CheckCircle,
   RotateCounterclockwise,
-  Sparkles,
 } from '@saman-icons/react/sharp-outline'
 import { SpeakButton } from './SpeakButton'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  buildFlashcardPrompt,
-  formatIntervalPreview,
-  type SrsRating,
-} from '../lib/srs'
+import { buildFlashcardPrompt, type SrsRating } from '../lib/srs'
 import { stripEnglishGloss, useGermanSpeech } from '../lib/tts'
 import type { WordItem } from '../server/words'
 

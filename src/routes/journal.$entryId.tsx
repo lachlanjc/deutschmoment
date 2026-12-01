@@ -3,7 +3,7 @@ import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
-import { ArrowLeft, Book } from '@saman-icons/react/sharp-outline'
+import { ArrowLeft } from '@saman-icons/react/sharp-outline'
 import { useEffect } from 'react'
 import { useDictionary } from '../components/DictionaryContext'
 import { EntryReviewCard } from '../components/EntryReviewCard'
@@ -20,11 +20,10 @@ export const Route = createFileRoute('/journal/$entryId')({
 })
 
 function JournalEntryDetailPage() {
-  const { entryId } = Route.useParams()
   const loaderData = Route.useLoaderData()
   const router = useRouter()
   const navigate = useNavigate()
-  const { openDrawer, setCurrentEntryId } = useDictionary()
+  const { setCurrentEntryId } = useDictionary()
 
   const entry = loaderData?.entry ?? null
   const savedTerms = loaderData?.savedTerms ?? []

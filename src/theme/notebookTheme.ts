@@ -1,10 +1,10 @@
 import { defineTheme } from '@astryxdesign/core/theme'
-import { neutralBase } from './neutralBase'
+import { neutralTheme } from '@astryxdesign/theme-neutral/built'
 import { samanIconRegistry } from './samanIcons'
 
 export const notebookTheme = defineTheme({
   name: 'notebook',
-  extends: neutralBase,
+  extends: neutralTheme,
   icons: samanIconRegistry,
   typography: {
     scale: { base: 15, ratio: 1.333 },
