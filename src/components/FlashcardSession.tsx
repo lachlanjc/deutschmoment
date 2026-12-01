@@ -1,15 +1,15 @@
 import * as stylex from '@stylexjs/stylex'
 import { Badge } from '@astryxdesign/core/Badge'
+import { Blockquote } from '@astryxdesign/core/Blockquote'
 import { Button } from '@astryxdesign/core/Button'
+import { Center } from '@astryxdesign/core/Center'
+import { ClickableCard } from '@astryxdesign/core/ClickableCard'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
+import { Heading } from '@astryxdesign/core/Heading'
 import { IconButton } from '@astryxdesign/core/IconButton'
-import { Stack } from '@astryxdesign/core/Stack'
+import { Kbd } from '@astryxdesign/core/Kbd'
+import { Stack, StackItem } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import {
-  colorVars,
-  radiusVars,
-  spacingVars,
-} from '@astryxdesign/core/theme/tokens.stylex'
 import {
   Book,
   BookMarked,
@@ -28,48 +28,37 @@ import { stripEnglishGloss, useGermanSpeech } from '../lib/tts'
 import type { WordItem } from '../server/words'
 
 const styles = stylex.create({
-  flashcardButton: {
-    width: '100%',
-    textAlign: 'center',
-    cursor: 'pointer',
-    backgroundColor: colorVars['--color-background-card'],
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: colorVars['--color-border-emphasized'],
-    borderRadius: radiusVars['--radius-container'],
-    paddingBlock: spacingVars['--spacing-8'],
-    paddingInline: spacingVars['--spacing-6'],
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacingVars['--spacing-3'],
-    minHeight: '280px',
-    color: colorVars['--color-text-primary'],
-    transitionProperty: 'border-color, transform',
-    transitionDuration: '140ms',
-    ':hover': {
-      borderColor: colorVars['--color-accent'],
+  scene: {
+    perspective: '1200px',
+  },
+  flipper: {
+    display: 'grid',
+    transformStyle: 'preserve-3d',
+    transitionProperty: 'transform',
+    transitionDuration: {
+      default: '500ms',
+      '@media (prefers-reduced-motion: reduce)': '0ms',
     },
+    transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    transform: 'rotateY(0deg)',
   },
-  cardPrompt: {
-    fontFamily: 'var(--font-family-serif)',
-    fontSize: 'clamp(1.75rem, 4vw, 2.4rem)',
-    fontWeight: 600,
-    lineHeight: 1.2,
+  flipperFlipped: {
+    transform: 'rotateY(180deg)',
   },
-  cardAnswer: {
-    fontFamily: 'var(--font-family-serif)',
-    fontSize: 'clamp(1.65rem, 3.6vw, 2.2rem)',
-    fontWeight: 600,
-    lineHeight: 1.25,
-    color: colorVars['--color-text-accent'],
+  face: {
+    gridRowStart: 1,
+    gridColumnStart: 1,
+    backfaceVisibility: 'hidden',
+    minWidth: 0,
   },
-  exampleBox: {
-    maxWidth: '520px',
-    padding: spacingVars['--spacing-3'],
-    borderRadius: radiusVars['--radius-element'],
-    backgroundColor: colorVars['--color-background-muted'],
+  faceFront: {
+    transform: 'rotateY(0deg)',
+  },
+  faceBack: {
+    transform: 'rotateY(180deg)',
+  },
+  faceHidden: {
+    pointerEvents: 'none',
   },
 })
 
@@ -94,7 +83,7 @@ export function FlashcardSession({
   onPracticeAhead,
   onOpenDictionary,
 }: FlashcardSessionProps) {
-  const [isFlipped, setIsFlipped] = useState(false)
+  const [flippedCardId, setFlippedCardId] = useState<string | null>(null)
 
   const wordById = useMemo(() => {
     const map = new Map<string, WordItem>()
@@ -104,6 +93,7 @@ export function FlashcardSession({
 
   const currentCard =
     sessionQueue.length > 0 ? (wordById.get(sessionQueue[0]) ?? null) : null
+  const isFlipped = currentCard ? flippedCardId === currentCard.id : false
   const currentPrompt = useMemo(
     () => (currentCard ? buildFlashcardPrompt(currentCard) : null),
     [currentCard],
@@ -125,15 +115,21 @@ export function FlashcardSession({
 
   useEffect(() => {
     stop()
-    setIsFlipped(false)
   }, [currentCard?.id, stop])
+
+  const toggleFlip = useCallback(() => {
+    if (!currentCard) return
+    setFlippedCardId((prev) =>
+      prev === currentCard.id ? null : currentCard.id,
+    )
+  }, [currentCard])
 
   const triggerRate = useCallback(
     async (rating: SrsRating) => {
       if (!currentCard || submittingRating) return
       const succeeded = await onRate(currentCard.id, rating)
       if (succeeded) {
-        setIsFlipped(false)
+        setFlippedCardId(null)
       }
     },
     [currentCard, onRate, submittingRating],
@@ -151,7 +147,7 @@ export function FlashcardSession({
 
       if (e.code === 'Space') {
         e.preventDefault()
-        setIsFlipped((f) => !f)
+        toggleFlip()
       } else if (isFlipped && e.key === '1') {
         void triggerRate('again')
       } else if (isFlipped && e.key === '2') {
@@ -162,7 +158,7 @@ export function FlashcardSession({
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [currentCard, isActive, isFlipped, triggerRate])
+  }, [currentCard, isActive, isFlipped, toggleFlip, triggerRate])
 
   if (wordsList.length === 0) {
     return (
@@ -194,7 +190,7 @@ export function FlashcardSession({
             variant="secondary"
             icon={<RotateCounterclockwise size={15} />}
             onClick={() => {
-              setIsFlipped(false)
+              setFlippedCardId(null)
               onPracticeAhead()
             }}
           />
@@ -202,6 +198,10 @@ export function FlashcardSession({
       />
     )
   }
+
+  const exampleSpeechText = currentPrompt.example
+    ? stripEnglishGloss(currentPrompt.example)
+    : ''
 
   return (
     <Stack gap={4}>
@@ -212,11 +212,11 @@ export function FlashcardSession({
         wrap="wrap"
         gap={2}
       >
-        <Text type="supporting">
+        <Text type="supporting" hasTabularNumbers>
           {sessionQueue.length} {sessionQueue.length === 1 ? 'card' : 'cards'}{' '}
-          remaining · {reviewedCount} reviewed this session
+          remaining · {reviewedCount} reviewed
         </Text>
-        <Stack direction="horizontal" gap={1.5} align="center">
+        <Stack direction="horizontal" gap={2} align="center">
           {ttsSupported && cardSpeakText ? (
             <IconButton
               label="Listen to pronunciation"
@@ -231,92 +231,154 @@ export function FlashcardSession({
         </Stack>
       </Stack>
 
-      <button
-        type="button"
-        onClick={() => setIsFlipped((f) => !f)}
-        {...stylex.props(styles.flashcardButton)}
-      >
-        {!isFlipped ? (
-          <>
-            <Badge
-              variant="info"
-              label="Front · tap or press Space to reveal"
-            />
-            <div {...stylex.props(styles.cardPrompt)}>
-              {currentPrompt.prompt}
-            </div>
-            {currentPrompt.hint ? (
-              <Text type="supporting">{currentPrompt.hint}</Text>
-            ) : null}
-          </>
-        ) : (
-          <>
-            <Badge variant="success" label="Answer" />
-            <div {...stylex.props(styles.cardAnswer)}>
-              {currentPrompt.answerPrimary}
-            </div>
-            <Text type="large" weight="medium">
-              {currentPrompt.answerSecondary}
-            </Text>
-            {currentPrompt.grammarDetail ? (
-              <Badge variant="purple" label={currentPrompt.grammarDetail} />
-            ) : null}
-            {currentPrompt.example ? (
-              <div {...stylex.props(styles.exampleBox)}>
-                <Text type="supporting">{currentPrompt.example}</Text>
-              </div>
-            ) : null}
-          </>
-        )}
-      </button>
+      <div {...stylex.props(styles.scene)}>
+        <div
+          key={currentCard.id}
+          {...stylex.props(styles.flipper, isFlipped && styles.flipperFlipped)}
+        >
+          <div
+            aria-hidden={isFlipped}
+            inert={isFlipped}
+            {...stylex.props(
+              styles.face,
+              styles.faceFront,
+              isFlipped && styles.faceHidden,
+            )}
+          >
+            <ClickableCard
+              label="Reveal answer"
+              onClick={toggleFlip}
+              padding={6}
+              elevation="low"
+              height="100%"
+            >
+              <Center minHeight={240} width="100%" height="100%">
+                <Stack gap={3} align="center" maxWidth={540} width="100%">
+                  <Heading level={2} type="display-2" justify="center">
+                    {currentPrompt.prompt}
+                  </Heading>
+                  {currentPrompt.hint ? (
+                    <Text type="supporting" justify="center">
+                      {currentPrompt.hint}
+                    </Text>
+                  ) : null}
+                </Stack>
+              </Center>
+            </ClickableCard>
+          </div>
+
+          <div
+            aria-hidden={!isFlipped}
+            inert={!isFlipped}
+            {...stylex.props(
+              styles.face,
+              styles.faceBack,
+              !isFlipped && styles.faceHidden,
+            )}
+          >
+            <ClickableCard
+              label="Flip card back to prompt"
+              onClick={toggleFlip}
+              padding={6}
+              elevation="low"
+              height="100%"
+            >
+              <Center minHeight={240} width="100%" height="100%">
+                <Stack gap={3} align="center" maxWidth={540} width="100%">
+                  <Heading
+                    level={2}
+                    type="display-2"
+                    color="accent"
+                    justify="center"
+                  >
+                    {currentPrompt.answerPrimary}
+                  </Heading>
+                  <Text type="large" weight="medium" justify="center">
+                    {currentPrompt.answerSecondary}
+                  </Text>
+                  {currentPrompt.grammarDetail ? (
+                    <Text type="supporting" justify="center">
+                      {currentPrompt.grammarDetail}
+                    </Text>
+                  ) : null}
+                  {currentPrompt.example ? (
+                    <Blockquote>
+                      <Stack
+                        direction="horizontal"
+                        align="start"
+                        justify="between"
+                        gap={2}
+                      >
+                        <StackItem size="fill">
+                          <Text type="body">{currentPrompt.example}</Text>
+                        </StackItem>
+                        {ttsSupported ? (
+                          <IconButton
+                            label={
+                              speakingText === exampleSpeechText
+                                ? 'Stop example'
+                                : 'Listen to example'
+                            }
+                            tooltip="Listen to example (de-DE)"
+                            size="sm"
+                            variant={
+                              speakingText === exampleSpeechText
+                                ? 'secondary'
+                                : 'ghost'
+                            }
+                            icon={<VolumeUp size={14} />}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              speak(exampleSpeechText)
+                            }}
+                          />
+                        ) : null}
+                      </Stack>
+                    </Blockquote>
+                  ) : null}
+                </Stack>
+              </Center>
+            </ClickableCard>
+          </div>
+        </div>
+      </div>
 
       {isFlipped ? (
-        <Stack gap={3} align="center">
-          {ttsSupported && currentPrompt.example ? (
-            <Button
-              label={
-                speakingText === stripEnglishGloss(currentPrompt.example)
-                  ? 'Stop example'
-                  : 'Listen to example'
-              }
-              variant="ghost"
-              size="sm"
-              icon={<VolumeUp size={14} />}
-              onClick={() => speak(stripEnglishGloss(currentPrompt.example!))}
-            />
-          ) : null}
-          <Stack direction="horizontal" justify="center" gap={3} wrap="wrap">
-            <Button
-              label={`Again (${formatIntervalPreview(currentCard, 'again')})`}
-              variant="destructive"
-              size="lg"
-              isDisabled={submittingRating}
-              onClick={() => void triggerRate('again')}
-            />
-            <Button
-              label={`Good (${formatIntervalPreview(currentCard, 'good')})`}
-              variant="primary"
-              size="lg"
-              isDisabled={submittingRating}
-              onClick={() => void triggerRate('good')}
-            />
-            <Button
-              label={`Easy (${formatIntervalPreview(currentCard, 'easy')})`}
-              variant="secondary"
-              size="lg"
-              icon={<Sparkles size={15} />}
-              isDisabled={submittingRating}
-              onClick={() => void triggerRate('easy')}
-            />
-          </Stack>
+        <Stack direction="horizontal" justify="center" gap={2} wrap="wrap">
+          <Button
+            label={`Again (${formatIntervalPreview(currentCard, 'again')})`}
+            variant="destructive"
+            size="lg"
+            endContent={<Kbd keys="1" />}
+            isDisabled={submittingRating}
+            onClick={() => void triggerRate('again')}
+          />
+          <Button
+            label={`Good (${formatIntervalPreview(currentCard, 'good')})`}
+            variant="primary"
+            size="lg"
+            endContent={<Kbd keys="2" />}
+            isDisabled={submittingRating}
+            onClick={() => void triggerRate('good')}
+          />
+          <Button
+            label={`Easy (${formatIntervalPreview(currentCard, 'easy')})`}
+            variant="secondary"
+            size="lg"
+            icon={<Sparkles size={15} />}
+            endContent={<Kbd keys="3" />}
+            isDisabled={submittingRating}
+            onClick={() => void triggerRate('easy')}
+          />
         </Stack>
       ) : (
         <Stack direction="horizontal" justify="center">
           <Button
-            label="Show answer (Space)"
+            label="Show answer"
             variant="primary"
             size="lg"
-            onClick={() => setIsFlipped(true)}
+            endContent={<Kbd keys="Space" />}
+            onClick={() => setFlippedCardId(currentCard.id)}
           />
         </Stack>
       )}

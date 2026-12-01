@@ -2,21 +2,18 @@ import * as stylex from '@stylexjs/stylex'
 import { AlertDialog } from '@astryxdesign/core/AlertDialog'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Banner } from '@astryxdesign/core/Banner'
+import { Blockquote } from '@astryxdesign/core/Blockquote'
 import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { Divider } from '@astryxdesign/core/Divider'
 import { Heading } from '@astryxdesign/core/Heading'
 import { IconButton } from '@astryxdesign/core/IconButton'
+import { Section } from '@astryxdesign/core/Section'
 import { Spinner } from '@astryxdesign/core/Spinner'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
+import { colorVars } from '@astryxdesign/core/theme/tokens.stylex'
 import {
-  colorVars,
-  radiusVars,
-  spacingVars,
-} from '@astryxdesign/core/theme/tokens.stylex'
-import {
-  CheckCircle,
   Expand,
   EyeOpen,
   EyeSlash,
@@ -66,9 +63,6 @@ const styles = stylex.create({
     lineHeight: 1.65,
     color: colorVars['--color-text-secondary'],
     whiteSpace: 'pre-wrap',
-    paddingBlock: spacingVars['--spacing-3'],
-    borderRadius: radiusVars['--radius-element'],
-    backgroundColor: colorVars['--color-background-muted'],
   },
   audioEl: {
     width: '100%',
@@ -365,13 +359,7 @@ export function EntryReviewCard({
   const statusBadge = () => {
     switch (entry.status) {
       case 'ready':
-        return (
-          <Badge
-            variant="success"
-            icon={<CheckCircle size={12} />}
-            label="Ready"
-          />
-        )
+        return null
       case 'failed':
         return (
           <Badge
@@ -402,10 +390,9 @@ export function EntryReviewCard({
           >
             <Stack direction="horizontal" gap={2} align="center" wrap="wrap">
               <Heading level={3}>{formatEntryTime(entry.createdAt)}</Heading>
-              <Badge
-                variant="neutral"
-                label={formatDuration(entry.durationSeconds)}
-              />
+              <Text type="supporting" hasTabularNumbers>
+                · {formatDuration(entry.durationSeconds)}
+              </Text>
               {statusBadge()}
             </Stack>
 
@@ -460,7 +447,7 @@ export function EntryReviewCard({
           {entry.status === 'uploaded' ||
           entry.status === 'transcribing' ||
           entry.status === 'correcting' ? (
-            <Card variant="muted">
+            <Section variant="muted" dividers={['top', 'bottom']} padding={3}>
               <Stack
                 direction="horizontal"
                 gap={3}
@@ -494,7 +481,7 @@ export function EntryReviewCard({
                   />
                 ) : null}
               </Stack>
-            </Card>
+            </Section>
           ) : null}
 
           {entry.status === 'failed' ? (
@@ -521,25 +508,9 @@ export function EntryReviewCard({
             <Stack gap={4}>
               {entry.correctedText ? (
                 <Stack gap={2}>
-                  <Stack
-                    direction="horizontal"
-                    justify="between"
-                    align="center"
-                    wrap="wrap"
-                    gap={2}
-                  >
-                    <Text type="label" color="secondary">
-                      Corrected version
-                    </Text>
-                    <IconButton
-                      label="Full transcript view"
-                      tooltip="Full transcript view"
-                      size="sm"
-                      variant="ghost"
-                      icon={<Expand size={14} />}
-                      onClick={() => openFullView('corrected')}
-                    />
-                  </Stack>
+                  <Text type="label" color="secondary">
+                    Corrected version
+                  </Text>
                   <div {...stylex.props(styles.prose)}>
                     {renderSegments(correctedSegments, 'c', true)}
                   </div>
@@ -556,35 +527,27 @@ export function EntryReviewCard({
                     <Text type="label" color="secondary">
                       Verbatim transcript
                     </Text>
-                    <Stack direction="horizontal" gap={1} align="center">
-                      <IconButton
-                        label="Full verbatim transcript"
-                        tooltip="Full verbatim transcript"
-                        size="sm"
-                        variant="ghost"
-                        icon={<Expand size={14} />}
-                        onClick={() => openFullView('verbatim')}
-                      />
-                      <Button
-                        label={showVerbatim ? 'Hide verbatim' : 'Show verbatim'}
-                        size="sm"
-                        variant="ghost"
-                        icon={
-                          showVerbatim ? (
-                            <EyeSlash size={14} />
-                          ) : (
-                            <EyeOpen size={14} />
-                          )
-                        }
-                        onClick={() => setShowVerbatim((v) => !v)}
-                      />
-                    </Stack>
+                    <Button
+                      label={showVerbatim ? 'Hide verbatim' : 'Show verbatim'}
+                      size="sm"
+                      variant="ghost"
+                      icon={
+                        showVerbatim ? (
+                          <EyeSlash size={14} />
+                        ) : (
+                          <EyeOpen size={14} />
+                        )
+                      }
+                      onClick={() => setShowVerbatim((v) => !v)}
+                    />
                   </Stack>
 
                   {showVerbatim ? (
-                    <div {...stylex.props(styles.verbatimProse)}>
-                      {renderSegments(verbatimSegments, 'v')}
-                    </div>
+                    <Blockquote>
+                      <div {...stylex.props(styles.verbatimProse)}>
+                        {renderSegments(verbatimSegments, 'v')}
+                      </div>
+                    </Blockquote>
                   ) : null}
                 </Stack>
               ) : null}

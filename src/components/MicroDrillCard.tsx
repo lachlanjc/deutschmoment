@@ -1,12 +1,16 @@
 import * as stylex from '@stylexjs/stylex'
-import { Badge } from '@astryxdesign/core/Badge'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { Heading } from '@astryxdesign/core/Heading'
 import { IconButton } from '@astryxdesign/core/IconButton'
+import { ProgressBar } from '@astryxdesign/core/ProgressBar'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@astryxdesign/core/SegmentedControl'
 import { Spinner } from '@astryxdesign/core/Spinner'
-import { Stack } from '@astryxdesign/core/Stack'
+import { Stack, StackItem } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { colorVars } from '@astryxdesign/core/theme/tokens.stylex'
@@ -22,7 +26,6 @@ import { checkDrillAnswer, type MicroDrillSession } from '../lib/drill'
 import { MISTAKE_CATEGORY_META, type MistakeCategory } from '../lib/mistakes'
 import { useGermanSpeech } from '../lib/tts'
 import { generateMicroDrillFn, type InsightsData } from '../server/insights'
-import { badgeVariantForCategory } from './mistakeBadge'
 
 const styles = stylex.create({
   drillPrompt: {
@@ -153,26 +156,27 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
               Fill-in-the-blank practice built from your recent mistakes.
             </Text>
           </Stack>
-          <Stack direction="horizontal" gap={1.5} wrap="wrap">
+          <SegmentedControl
+            size="sm"
+            value={activeDrillCategory}
+            label="Practice category"
+            isDisabled={drillLoading}
+            onChange={(val) => {
+              setSelectedDrillCategory(val as MistakeCategory)
+              setDrillSession(null)
+              setDrillCompleted(false)
+              setDrillError(null)
+              stopSpeech()
+            }}
+          >
             {drillCategories.map((cat) => (
-              <Button
+              <SegmentedControlItem
                 key={cat.category}
+                value={cat.category}
                 label={`${MISTAKE_CATEGORY_META[cat.category].shortLabel} (${cat.count})`}
-                size="sm"
-                variant={
-                  activeDrillCategory === cat.category ? 'primary' : 'secondary'
-                }
-                isDisabled={drillLoading}
-                onClick={() => {
-                  setSelectedDrillCategory(cat.category)
-                  setDrillSession(null)
-                  setDrillCompleted(false)
-                  setDrillError(null)
-                  stopSpeech()
-                }}
               />
             ))}
-          </Stack>
+          </SegmentedControl>
         </Stack>
 
         {drillError ? (
@@ -184,14 +188,12 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
         ) : null}
 
         {drillLoading ? (
-          <Card variant="muted">
-            <Stack direction="horizontal" gap={3} align="center">
-              <Spinner size="md" />
-              <Text type="supporting">
-                Building a 5-sentence drill from your recent mistakes...
-              </Text>
-            </Stack>
-          </Card>
+          <Stack direction="horizontal" gap={2} align="center" paddingBlock={2}>
+            <Spinner size="sm" />
+            <Text type="supporting">
+              Building a 5-sentence drill from your recent mistakes...
+            </Text>
+          </Stack>
         ) : !drillSession ? (
           <Stack
             direction="horizontal"
@@ -243,23 +245,17 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
           </Stack>
         ) : currentDrillItem ? (
           <Stack gap={4}>
-            <Stack
-              direction="horizontal"
-              justify="between"
-              align="center"
-              wrap="wrap"
-              gap={2}
-            >
-              <Stack direction="horizontal" gap={1.5} align="center">
-                <Badge
-                  variant="neutral"
-                  label={`${drillIndex + 1} / ${drillSession.items.length}`}
-                />
-                <Badge
-                  variant={badgeVariantForCategory(drillSession.category)}
+            <Stack direction="horizontal" align="end" gap={3}>
+              <StackItem size="fill">
+                <ProgressBar
                   label={MISTAKE_CATEGORY_META[drillSession.category].label}
+                  value={drillIndex + 1}
+                  max={drillSession.items.length}
+                  variant="accent"
+                  hasValueLabel
+                  formatValueLabel={(v, m) => `${v} / ${m}`}
                 />
-              </Stack>
+              </StackItem>
               <Button
                 label="Restart"
                 size="sm"
@@ -294,27 +290,27 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
 
             {drillOutcome === 'pending' ? (
               <form onSubmit={handleSubmitDrill}>
-                <Stack gap={3}>
-                  <TextInput
-                    label="Your answer"
-                    placeholder="Type the missing German word or phrase..."
-                    value={drillInput}
-                    onChange={setDrillInput}
-                    hasAutoFocus
+                <Stack direction="horizontal" gap={2} align="end" wrap="wrap">
+                  <StackItem size="fill">
+                    <TextInput
+                      label="Your answer"
+                      placeholder="Type the missing German word or phrase..."
+                      value={drillInput}
+                      onChange={setDrillInput}
+                      hasAutoFocus
+                    />
+                  </StackItem>
+                  <Button
+                    type="submit"
+                    label="Check answer"
+                    variant="primary"
+                    isDisabled={!drillInput.trim()}
                   />
-                  <Stack direction="horizontal" gap={2} wrap="wrap">
-                    <Button
-                      type="submit"
-                      label="Check answer"
-                      variant="primary"
-                      isDisabled={!drillInput.trim()}
-                    />
-                    <Button
-                      label="Reveal"
-                      variant="ghost"
-                      onClick={handleRevealDrill}
-                    />
-                  </Stack>
+                  <Button
+                    label="Reveal"
+                    variant="ghost"
+                    onClick={handleRevealDrill}
+                  />
                 </Stack>
               </form>
             ) : (

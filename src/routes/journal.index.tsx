@@ -1,13 +1,13 @@
 import * as stylex from '@stylexjs/stylex'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
-import { Item } from '@astryxdesign/core/Item'
-import { List } from '@astryxdesign/core/List'
+import { Divider } from '@astryxdesign/core/Divider'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
+import { List, ListItem } from '@astryxdesign/core/List'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import { colorVars, spacingVars } from '@astryxdesign/core/theme/tokens.stylex'
+import { colorVars } from '@astryxdesign/core/theme/tokens.stylex'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
   CalendarDays,
@@ -22,26 +22,11 @@ import {
 } from '../server/entries'
 
 const styles = stylex.create({
-  entryLink: {
-    textDecoration: 'none',
-    color: 'inherit',
-    display: 'block',
-  },
   snippet: {
     fontFamily: 'var(--font-family-serif)',
     fontSize: '1.05rem',
     lineHeight: 1.55,
     color: colorVars['--color-text-secondary'],
-  },
-  dayHeadingRow: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacingVars['--spacing-2'],
-    paddingBottom: spacingVars['--spacing-1'],
-    borderBottomWidth: '1px',
-    borderBottomStyle: 'solid',
-    borderBottomColor: colorVars['--color-border'],
   },
 })
 
@@ -118,10 +103,10 @@ function JournalPage() {
           <Text type="supporting">Archive</Text>
           <Heading level={1}>Journal</Heading>
         </Stack>
-        <Badge
-          variant="neutral"
-          label={`${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} across ${groupedByDay.length} ${groupedByDay.length === 1 ? 'day' : 'days'}`}
-        />
+        <Text type="supporting" hasTabularNumbers>
+          {entries.length} {entries.length === 1 ? 'entry' : 'entries'} across{' '}
+          {groupedByDay.length} {groupedByDay.length === 1 ? 'day' : 'days'}
+        </Text>
       </Stack>
 
       {groupedByDay.length === 0 ? (
@@ -142,19 +127,29 @@ function JournalPage() {
         <Stack gap={6}>
           {groupedByDay.map(([date, dayEntries]) => (
             <Stack key={date} gap={3}>
-              <div {...stylex.props(styles.dayHeadingRow)}>
-                <Heading level={2}>{formatDayHeading(date)}</Heading>
-                <Text type="supporting">
-                  {dayEntries.length}{' '}
-                  {dayEntries.length === 1 ? 'entry' : 'entries'}
-                </Text>
-              </div>
+              <Stack gap={1.5}>
+                <Stack
+                  direction="horizontal"
+                  justify="between"
+                  align="end"
+                  gap={2}
+                >
+                  <Heading level={2}>{formatDayHeading(date)}</Heading>
+                  <Text type="supporting" hasTabularNumbers>
+                    {dayEntries.length}{' '}
+                    {dayEntries.length === 1 ? 'entry' : 'entries'}
+                  </Text>
+                </Stack>
+                <Divider />
+              </Stack>
 
-              <List>
+              <List hasDividers edge="flush" density="spacious">
                 {dayEntries.map((entry) => (
-                  <Item
+                  <ListItem
                     key={entry.id}
+                    itemKey={entry.id}
                     href={`/journal/${entry.id}`}
+                    align="first-line"
                     label={
                       <Stack
                         direction="horizontal"
@@ -165,11 +160,9 @@ function JournalPage() {
                         <Text weight="semibold">
                           {formatTime(entry.createdAt)}
                         </Text>
-                        <Badge
-                          variant="neutral"
-                          label={formatDuration(entry.durationSeconds)}
-                        />
-                        {statusBadge(entry)}
+                        <Text type="supporting" hasTabularNumbers>
+                          {formatDuration(entry.durationSeconds)}
+                        </Text>
                       </Stack>
                     }
                     description={
@@ -178,7 +171,12 @@ function JournalPage() {
                           'Audio recording — tap to view or process.'}
                       </span>
                     }
-                    endContent={<ChevronRight size={18} />}
+                    endContent={
+                      <Stack direction="horizontal" gap={2} align="center">
+                        {statusBadge(entry)}
+                        <ChevronRight size={16} />
+                      </Stack>
+                    }
                   />
                 ))}
               </List>

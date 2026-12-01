@@ -3,22 +3,21 @@ import { Badge } from '@astryxdesign/core/Badge'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
+import { Divider } from '@astryxdesign/core/Divider'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
+import { Grid } from '@astryxdesign/core/Grid'
 import { Heading } from '@astryxdesign/core/Heading'
+import { List, ListItem } from '@astryxdesign/core/List'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import {
-  colorVars,
-  radiusVars,
-  spacingVars,
-} from '@astryxdesign/core/theme/tokens.stylex'
+import { colorVars, radiusVars } from '@astryxdesign/core/theme/tokens.stylex'
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
 import {
   ArrowRight,
+  ArrowRotateClockwise,
   BarChart,
   Fire,
   Microphone,
-  ArrowRotateClockwise,
 } from '@saman-icons/react/sharp-outline'
 import { useEffect, useState } from 'react'
 import { MicroDrillCard } from '../components/MicroDrillCard'
@@ -29,21 +28,6 @@ import { formatDuration, getLocalDateString } from '../lib/recorder'
 import { getInsightsFn, type InsightsData } from '../server/insights'
 
 const styles = stylex.create({
-  statsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-    gap: spacingVars['--spacing-3'],
-    '@media (min-width: 768px)': {
-      gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-    },
-  },
-  statValue: {
-    fontFamily: 'var(--font-family-serif)',
-    fontSize: '2rem',
-    fontWeight: 600,
-    lineHeight: 1.15,
-    color: colorVars['--color-text-primary'],
-  },
   stripGrid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(14, minmax(0, 1fr))',
@@ -54,7 +38,7 @@ const styles = stylex.create({
   },
   stripCell: {
     aspectRatio: '1 / 1',
-    borderRadius: '5px',
+    borderRadius: radiusVars['--radius-inner'],
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: colorVars['--color-border'],
@@ -67,15 +51,6 @@ const styles = stylex.create({
   stripCellMulti: {
     backgroundColor: colorVars['--color-success'],
     borderColor: colorVars['--color-success'],
-  },
-  exampleRow: {
-    paddingBlock: spacingVars['--spacing-2'],
-    paddingInline: spacingVars['--spacing-3'],
-    borderRadius: radiusVars['--radius-element'],
-    backgroundColor: colorVars['--color-background-muted'],
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
   },
   originalText: {
     textDecoration: 'line-through',
@@ -117,6 +92,10 @@ function InsightsPage() {
       )
   }, [loaderData.todayDate])
 
+  const topCategoryItems = data.categoryTotals
+    .filter((c) => c.count > 0)
+    .slice(0, 5)
+
   return (
     <Stack gap={5}>
       <Stack gap={1}>
@@ -157,43 +136,43 @@ function InsightsPage() {
         />
       ) : (
         <Stack gap={5}>
-          <div {...stylex.props(styles.statsGrid)}>
+          <Grid columns={{ minWidth: 150, max: 4 }} gap={3}>
             <Card elevation="low">
               <Stack gap={1}>
                 <Stack direction="horizontal" gap={1.5} align="center">
                   <Fire size={16} />
                   <Text type="supporting">Current streak</Text>
                 </Stack>
-                <div {...stylex.props(styles.statValue)}>
+                <Text type="display-2" weight="semibold" hasTabularNumbers>
                   {data.streaks.currentStreak}d
-                </div>
+                </Text>
               </Stack>
             </Card>
             <Card elevation="low">
               <Stack gap={1}>
                 <Text type="supporting">Days recorded</Text>
-                <div {...stylex.props(styles.statValue)}>
+                <Text type="display-2" weight="semibold" hasTabularNumbers>
                   {data.streaks.daysRecorded}
-                </div>
+                </Text>
               </Stack>
             </Card>
             <Card elevation="low">
               <Stack gap={1}>
                 <Text type="supporting">Longest streak</Text>
-                <div {...stylex.props(styles.statValue)}>
+                <Text type="display-2" weight="semibold" hasTabularNumbers>
                   {data.streaks.longestStreak}d
-                </div>
+                </Text>
               </Stack>
             </Card>
             <Card elevation="low">
               <Stack gap={1}>
                 <Text type="supporting">Time spoken</Text>
-                <div {...stylex.props(styles.statValue)}>
+                <Text type="display-2" weight="semibold" hasTabularNumbers>
                   {formatDuration(data.totalSecondsSpoken)}
-                </div>
+                </Text>
               </Stack>
             </Card>
-          </div>
+          </Grid>
 
           <Card elevation="low">
             <Stack gap={3}>
@@ -205,7 +184,7 @@ function InsightsPage() {
                 gap={2}
               >
                 <Heading level={3}>Last 28 days</Heading>
-                <Text type="supporting">
+                <Text type="supporting" hasTabularNumbers>
                   {data.totalEntries} total recordings
                 </Text>
               </Stack>
@@ -232,50 +211,58 @@ function InsightsPage() {
 
           <MicroDrillCard categoryTotals={data.categoryTotals} />
 
-          {data.categoryTotals.some((c) => c.count > 0) ? (
+          {topCategoryItems.length > 0 ? (
             <Card elevation="low">
               <Stack gap={4}>
                 <Heading level={2}>Top mistake categories & examples</Heading>
                 <Stack gap={4}>
-                  {data.categoryTotals
-                    .filter((c) => c.count > 0)
-                    .slice(0, 5)
-                    .map((item) => (
-                      <Stack key={item.category} gap={2}>
-                        <Stack
-                          direction="horizontal"
-                          justify="between"
-                          align="center"
-                        >
-                          <Badge
-                            variant={badgeVariantForCategory(item.category)}
-                            label={MISTAKE_CATEGORY_META[item.category].label}
-                          />
-                          <Text type="supporting">
-                            {item.count} occurrences
-                          </Text>
-                        </Stack>
-                        {item.examples.map((ex) => (
-                          <div key={ex.id} {...stylex.props(styles.exampleRow)}>
-                            <Stack
-                              direction="horizontal"
-                              gap={2}
-                              align="center"
-                              wrap="wrap"
-                            >
-                              <span {...stylex.props(styles.originalText)}>
-                                {ex.original}
-                              </span>
-                              <ArrowRight size={13} />
-                              <span {...stylex.props(styles.correctedText)}>
-                                {ex.correction}
-                              </span>
-                            </Stack>
-                            <Text type="supporting">{ex.explanation}</Text>
-                          </div>
-                        ))}
+                  {topCategoryItems.map((item, idx) => (
+                    <Stack key={item.category} gap={2}>
+                      {idx > 0 ? <Divider /> : null}
+                      <Stack
+                        direction="horizontal"
+                        justify="between"
+                        align="center"
+                        gap={2}
+                      >
+                        <Badge
+                          variant={badgeVariantForCategory(item.category)}
+                          label={MISTAKE_CATEGORY_META[item.category].label}
+                        />
+                        <Text type="supporting" hasTabularNumbers>
+                          {item.count}{' '}
+                          {item.count === 1 ? 'occurrence' : 'occurrences'}
+                        </Text>
                       </Stack>
-                    ))}
+                      <List hasDividers edge="flush">
+                        {item.examples.map((ex) => (
+                          <ListItem
+                            key={ex.id}
+                            itemKey={ex.id}
+                            label={
+                              <Stack
+                                direction="horizontal"
+                                gap={1.5}
+                                align="center"
+                                wrap="wrap"
+                              >
+                                <span {...stylex.props(styles.originalText)}>
+                                  {ex.original}
+                                </span>
+                                <ArrowRight size={13} />
+                                <span {...stylex.props(styles.correctedText)}>
+                                  {ex.correction}
+                                </span>
+                              </Stack>
+                            }
+                            description={
+                              <Text type="supporting">{ex.explanation}</Text>
+                            }
+                          />
+                        ))}
+                      </List>
+                    </Stack>
+                  ))}
                 </Stack>
               </Stack>
             </Card>
@@ -299,29 +286,29 @@ function InsightsPage() {
                   ranked by lookup count.
                 </Text>
               ) : (
-                <Stack gap={2}>
+                <List hasDividers edge="flush">
                   {data.topWords.map((word) => (
-                    <Stack
+                    <ListItem
                       key={word.id}
-                      direction="horizontal"
-                      justify="between"
-                      align="center"
-                      gap={2}
-                    >
-                      <Stack
-                        direction="horizontal"
-                        gap={2}
-                        align="center"
-                        wrap="wrap"
-                      >
-                        <Text weight="semibold">{word.german}</Text>
-                        <Text type="supporting">{word.english}</Text>
-                        <Badge variant="neutral" label={word.partOfSpeech} />
-                      </Stack>
-                      <Badge variant="info" label={`${word.lookupCount}×`} />
-                    </Stack>
+                      itemKey={word.id}
+                      label={
+                        <Stack
+                          direction="horizontal"
+                          gap={2}
+                          align="center"
+                          wrap="wrap"
+                        >
+                          <Text weight="semibold">{word.german}</Text>
+                          <Text color="secondary">{word.english}</Text>
+                        </Stack>
+                      }
+                      description={word.partOfSpeech}
+                      endContent={
+                        <Badge variant="neutral" label={`${word.lookupCount}×`} />
+                      }
+                    />
                   ))}
-                </Stack>
+                </List>
               )}
             </Stack>
           </Card>

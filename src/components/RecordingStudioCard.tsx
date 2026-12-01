@@ -4,6 +4,7 @@ import { Card } from '@astryxdesign/core/Card'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
+import { Token } from '@astryxdesign/core/Token'
 import {
   colorVars,
   radiusVars,
@@ -164,21 +165,6 @@ const styles = stylex.create({
     fontSize: '1.05rem',
     lineHeight: 1.45,
     color: colorVars['--color-text-primary'],
-  },
-  warmUpChip: {
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: colorVars['--color-border'],
-    borderRadius: radiusVars['--radius-element'],
-    backgroundColor: {
-      default: colorVars['--color-background-card'],
-      ':hover': colorVars['--color-background-muted'],
-    },
-    color: colorVars['--color-text-primary'],
-    paddingBlock: '2px',
-    paddingInline: spacingVars['--spacing-2'],
-    fontSize: '0.875rem',
-    cursor: 'pointer',
   },
 })
 
@@ -458,14 +444,12 @@ export function RecordingStudioCard({
                 >
                   <Text type="supporting">Try using today:</Text>
                   {warmUpWords.map((word) => (
-                    <button
+                    <Token
                       key={word.id}
-                      type="button"
+                      size="sm"
+                      label={word.german}
                       onClick={() => onSelectWord(word.german)}
-                      {...stylex.props(styles.warmUpChip)}
-                    >
-                      {word.german}
-                    </button>
+                    />
                   ))}
                 </Stack>
               ) : null}

@@ -2,9 +2,10 @@ import * as stylex from '@stylexjs/stylex'
 import { Card } from '@astryxdesign/core/Card'
 import { Divider } from '@astryxdesign/core/Divider'
 import { Heading } from '@astryxdesign/core/Heading'
+import { ProgressBar } from '@astryxdesign/core/ProgressBar'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import { colorVars, radiusVars } from '@astryxdesign/core/theme/tokens.stylex'
+import { radiusVars } from '@astryxdesign/core/theme/tokens.stylex'
 import { useMemo } from 'react'
 import { MISTAKE_CATEGORY_META, type MistakeCategory } from '../lib/mistakes'
 import type { InsightsData } from '../server/insights'
@@ -17,22 +18,10 @@ const SERIES_COLORS = [
 ]
 
 const styles = stylex.create({
-  barTrack: {
-    width: '100%',
-    height: '8px',
-    borderRadius: radiusVars['--radius-full'],
-    backgroundColor: colorVars['--color-background-muted'],
-    overflow: 'hidden',
-  },
-  barFill: {
-    height: '100%',
-    borderRadius: radiusVars['--radius-full'],
-    backgroundColor: colorVars['--color-accent'],
-  },
   legendSwatch: {
     width: '10px',
     height: '10px',
-    borderRadius: radiusVars['--radius-full'],
+    borderRadius: radiusVars['--radius-inner'],
     display: 'inline-block',
   },
 })
@@ -150,7 +139,7 @@ export function MistakeTrendsCard({
                         y={y}
                         width={barWidth}
                         height={Math.max(2, height)}
-                        rx={3}
+                        rx={1}
                         fill={SERIES_COLORS[catIdx % SERIES_COLORS.length]}
                         opacity={count === 0 ? 0.2 : 0.92}
                       >
@@ -189,24 +178,15 @@ export function MistakeTrendsCard({
           {categoryTotals
             .filter((item) => item.count > 0)
             .map((item) => (
-              <Stack key={item.category} gap={1}>
-                <Stack direction="horizontal" justify="between" align="center">
-                  <Text weight="medium">
-                    {MISTAKE_CATEGORY_META[item.category].label}
-                  </Text>
-                  <Text type="supporting" hasTabularNumbers>
-                    {item.count}
-                  </Text>
-                </Stack>
-                <div {...stylex.props(styles.barTrack)}>
-                  <div
-                    {...stylex.props(styles.barFill)}
-                    style={{
-                      width: `${Math.round((item.count / maxCategoryCount) * 100)}%`,
-                    }}
-                  />
-                </div>
-              </Stack>
+              <ProgressBar
+                key={item.category}
+                label={MISTAKE_CATEGORY_META[item.category].label}
+                value={item.count}
+                max={maxCategoryCount}
+                variant="accent"
+                hasValueLabel
+                formatValueLabel={(v) => String(v)}
+              />
             ))}
         </Stack>
       </Stack>

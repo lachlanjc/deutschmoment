@@ -1,71 +1,30 @@
-import * as stylex from '@stylexjs/stylex'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Banner } from '@astryxdesign/core/Banner'
+import { Blockquote } from '@astryxdesign/core/Blockquote'
+import { BottomSheet } from '@astryxdesign/core/BottomSheet'
 import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
 import { Divider } from '@astryxdesign/core/Divider'
-import { BottomSheet } from '@astryxdesign/core/BottomSheet'
 import { Drawer, DrawerHeader } from '@astryxdesign/core/Drawer'
+import { Heading } from '@astryxdesign/core/Heading'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
+import { List, ListItem } from '@astryxdesign/core/List'
+import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { Spinner } from '@astryxdesign/core/Spinner'
-import { Stack } from '@astryxdesign/core/Stack'
+import { Stack, StackItem } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
-import { colorVars, spacingVars } from '@astryxdesign/core/theme/tokens.stylex'
-import { ArrowRotateClockwise, Search, VolumeUp } from '@saman-icons/react/sharp-outline'
+import {
+  ArrowRotateClockwise,
+  Search,
+  VolumeUp,
+} from '@saman-icons/react/sharp-outline'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { stripEnglishGloss, useGermanSpeech } from '../lib/tts'
 import { lookupWordFn, type WordItem } from '../server/words'
 import { useDictionary } from './DictionaryContext'
-
-const styles = stylex.create({
-  form: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: spacingVars['--spacing-3'],
-  },
-  searchRow: {
-    display: 'flex',
-    gap: spacingVars['--spacing-2'],
-    alignItems: 'flex-end',
-  },
-  inputGrow: {
-    flexGrow: 1,
-    minWidth: 0,
-  },
-  germanHead: {
-    fontFamily: 'var(--font-family-serif)',
-    fontSize: '1.5rem',
-    fontWeight: 600,
-    lineHeight: 1.25,
-    color: colorVars['--color-text-primary'],
-  },
-  exampleBox: {
-    padding: spacingVars['--spacing-3'],
-    backgroundColor: colorVars['--color-background-muted'],
-    borderLeftWidth: '3px',
-    borderLeftStyle: 'solid',
-    borderLeftColor: colorVars['--color-accent'],
-  },
-  recentButton: {
-    textAlign: 'left',
-    width: '100%',
-    backgroundColor: 'transparent',
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: colorVars['--color-border'],
-    paddingBlock: spacingVars['--spacing-2'],
-    paddingInline: spacingVars['--spacing-3'],
-    cursor: 'pointer',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacingVars['--spacing-2'],
-    color: colorVars['--color-text-primary'],
-  },
-})
 
 function genderBadgeVariant(gender: string | null) {
   if (!gender) return 'neutral' as const
@@ -154,24 +113,29 @@ export function DictionaryDrawer() {
     return () => mq.removeEventListener('change', update)
   }, [])
 
+  const exampleSpeechText = result?.word.example
+    ? stripEnglishGloss(result.word.example)
+    : ''
+
   const drawerContent = (
     <Layout
-        header={
-          <DrawerHeader
-            title="Dictionary"
-            subtitle="English or German"
-            onOpenChange={(open) => {
-              if (!open) closeDrawer()
-            }}
-            hasDivider
-          />
-        }
-        content={
-          <LayoutContent isScrollable>
-            <Stack gap={4}>
-              <form onSubmit={handleSubmit} {...stylex.props(styles.form)}>
-                <div {...stylex.props(styles.searchRow)}>
-                  <div {...stylex.props(styles.inputGrow)}>
+      header={
+        <DrawerHeader
+          title="Dictionary"
+          subtitle="English or German"
+          onOpenChange={(open) => {
+            if (!open) closeDrawer()
+          }}
+          hasDivider
+        />
+      }
+      content={
+        <LayoutContent isScrollable>
+          <Stack gap={4}>
+            <form onSubmit={handleSubmit}>
+              <Stack gap={3}>
+                <Stack direction="horizontal" gap={2} align="end">
+                  <StackItem size="fill">
                     <TextInput
                       label="Word or phrase"
                       placeholder="e.g. conversation, trotzdem, versprechen"
@@ -181,7 +145,7 @@ export function DictionaryDrawer() {
                       hasClear
                       hasAutoFocus
                     />
-                  </div>
+                  </StackItem>
                   <Button
                     type="submit"
                     label="Look up"
@@ -189,7 +153,7 @@ export function DictionaryDrawer() {
                     isLoading={loading}
                     isDisabled={!query.trim()}
                   />
-                </div>
+                </Stack>
 
                 {currentEntryId ? (
                   <CheckboxInput
@@ -199,192 +163,186 @@ export function DictionaryDrawer() {
                     onChange={setLinkToEntry}
                   />
                 ) : null}
-              </form>
+              </Stack>
+            </form>
 
-              {error ? (
-                <Banner
-                  status="error"
-                  title="Lookup failed"
-                  description={error}
-                />
-              ) : null}
+            {error ? (
+              <Banner
+                status="error"
+                title="Lookup failed"
+                description={error}
+              />
+            ) : null}
 
-              {loading ? (
-                <Card variant="muted">
-                  <Stack direction="horizontal" gap={3} align="center">
-                    <Spinner size="md" />
-                    <Text type="supporting">
-                      Looking up lemma, grammar forms, and example…
-                    </Text>
-                  </Stack>
-                </Card>
-              ) : null}
+            {loading ? (
+              <Stack
+                direction="horizontal"
+                gap={2}
+                align="center"
+                paddingBlock={1}
+              >
+                <Spinner size="sm" />
+                <Text type="supporting">
+                  Looking up lemma, grammar forms, and example...
+                </Text>
+              </Stack>
+            ) : null}
 
-              {result ? (
-                <Card elevation="low">
-                  <Stack gap={3}>
-                    <Stack
-                      direction="horizontal"
-                      justify="between"
-                      align="start"
-                      wrap="wrap"
-                      gap={2}
-                    >
-                      <Stack gap={1}>
-                        <Stack direction="horizontal" gap={1.5} align="center">
-                          <div {...stylex.props(styles.germanHead)}>
-                            {result.word.german}
-                          </div>
-                          {ttsSupported ? (
-                            <IconButton
-                              label="Listen to pronunciation"
-                              tooltip="Listen (de-DE)"
-                              size="sm"
-                              variant={
-                                speakingText === result.word.german
-                                  ? 'secondary'
-                                  : 'ghost'
-                              }
-                              icon={<VolumeUp size={15} />}
-                              onClick={() => speak(result.word.german)}
-                            />
-                          ) : null}
-                        </Stack>
-                        <Text type="large" weight="medium" color="secondary">
-                          {result.word.english}
-                        </Text>
-                      </Stack>
+            {result ? (
+              <Card elevation="low">
+                <Stack gap={3}>
+                  <Stack
+                    direction="horizontal"
+                    justify="between"
+                    align="start"
+                    gap={2}
+                  >
+                    <Stack gap={0.5}>
                       <Stack
                         direction="horizontal"
-                        gap={1.5}
-                        wrap="wrap"
+                        gap={2}
                         align="center"
+                        wrap="wrap"
                       >
+                        <Heading level={2}>{result.word.german}</Heading>
                         {result.word.gender ? (
                           <Badge
                             variant={genderBadgeVariant(result.word.gender)}
                             label={result.word.gender}
                           />
                         ) : null}
-                        <Badge
-                          variant="neutral"
-                          label={result.word.partOfSpeech}
-                        />
-                        <Badge
-                          variant={result.isNew ? 'success' : 'info'}
-                          label={
-                            result.isNew
-                              ? 'Added to words'
-                              : `Looked up ${result.word.lookupCount}×`
-                          }
-                        />
-                        <IconButton
-                          label="Refresh definition"
-                          tooltip={
-                            result.fromCache
-                              ? 'Loaded from saved words · click to refresh via AI'
-                              : 'Refresh definition via AI'
-                          }
-                          size="sm"
-                          variant="ghost"
-                          icon={<ArrowRotateClockwise size={14} />}
-                          isDisabled={loading}
-                          onClick={() =>
-                            void performLookup(result.word.german, {
-                              refresh: true,
-                            })
-                          }
-                        />
                       </Stack>
-                    </Stack>
-
-                    <Stack direction="horizontal" gap={3} wrap="wrap">
-                      <Text type="supporting">
-                        Lemma: <strong>{result.word.lemma}</strong>
+                      <Text type="large" weight="medium" color="secondary">
+                        {result.word.english}
                       </Text>
-                      {result.word.plural ? (
-                        <Text type="supporting">
-                          Plural: <strong>{result.word.plural}</strong>
-                        </Text>
-                      ) : null}
-                      {result.word.verbForms ? (
-                        <Text type="supporting">
-                          Forms: <strong>{result.word.verbForms}</strong>
-                        </Text>
-                      ) : null}
                     </Stack>
-
-                    {result.word.example ? (
-                      <div {...stylex.props(styles.exampleBox)}>
-                        <Stack
-                          direction="horizontal"
-                          justify="between"
-                          align="start"
-                          gap={2}
-                        >
-                          <Text type="body">{result.word.example}</Text>
-                          {ttsSupported ? (
-                            <IconButton
-                              label="Listen to example"
-                              tooltip="Listen to example"
-                              size="sm"
-                              variant={
-                                speakingText ===
-                                stripEnglishGloss(result.word.example)
-                                  ? 'secondary'
-                                  : 'ghost'
-                              }
-                              icon={<VolumeUp size={14} />}
-                              onClick={() =>
-                                speak(stripEnglishGloss(result.word.example!))
-                              }
-                            />
-                          ) : null}
-                        </Stack>
-                      </div>
-                    ) : null}
-                  </Stack>
-                </Card>
-              ) : null}
-
-              {recentLookups.length > 0 ? (
-                <>
-                  <Divider />
-                  <Stack gap={2}>
-                    <Text type="label" color="secondary">
-                      Recent this session
-                    </Text>
-                    {recentLookups.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() =>
-                          setResult({ word: item, isNew: false, fromCache: true })
-                        }
-                        {...stylex.props(styles.recentButton)}
-                      >
-                        <Stack
-                          direction="horizontal"
-                          gap={2}
-                          align="center"
-                          wrap="wrap"
-                        >
-                          <Text weight="semibold">{item.german}</Text>
-                          <Text type="supporting">{item.english}</Text>
-                        </Stack>
-                        <Badge
-                          variant="neutral"
-                          label={`${item.lookupCount}×`}
+                    <Stack direction="horizontal" gap={1} align="center">
+                      {ttsSupported ? (
+                        <IconButton
+                          label="Listen to pronunciation"
+                          tooltip="Listen (de-DE)"
+                          size="sm"
+                          variant={
+                            speakingText === result.word.german
+                              ? 'secondary'
+                              : 'ghost'
+                          }
+                          icon={<VolumeUp size={15} />}
+                          onClick={() => speak(result.word.german)}
                         />
-                      </button>
-                    ))}
+                      ) : null}
+                      <IconButton
+                        label="Refresh definition"
+                        tooltip={
+                          result.fromCache
+                            ? 'Loaded from saved words · click to refresh via AI'
+                            : 'Refresh definition via AI'
+                        }
+                        size="sm"
+                        variant="ghost"
+                        icon={<ArrowRotateClockwise size={14} />}
+                        isDisabled={loading}
+                        onClick={() =>
+                          void performLookup(result.word.german, {
+                            refresh: true,
+                          })
+                        }
+                      />
+                    </Stack>
                   </Stack>
-                </>
-              ) : null}
-            </Stack>
-          </LayoutContent>
-        }
-      />
+
+                  <MetadataList orientation="horizontal">
+                    <MetadataListItem label="Part of speech">
+                      {result.word.partOfSpeech}
+                    </MetadataListItem>
+                    <MetadataListItem label="Lemma">
+                      {result.word.lemma}
+                    </MetadataListItem>
+                    {result.word.plural ? (
+                      <MetadataListItem label="Plural">
+                        {result.word.plural}
+                      </MetadataListItem>
+                    ) : null}
+                    {result.word.verbForms ? (
+                      <MetadataListItem label="Forms">
+                        {result.word.verbForms}
+                      </MetadataListItem>
+                    ) : null}
+                    <MetadataListItem label="Saved">
+                      {result.isNew
+                        ? 'Added to words'
+                        : `${result.word.lookupCount}× looked up`}
+                    </MetadataListItem>
+                  </MetadataList>
+
+                  {result.word.example ? (
+                    <Blockquote>
+                      <Stack
+                        direction="horizontal"
+                        justify="between"
+                        align="start"
+                        gap={2}
+                      >
+                        <StackItem size="fill">
+                          <Text type="body">{result.word.example}</Text>
+                        </StackItem>
+                        {ttsSupported ? (
+                          <IconButton
+                            label="Listen to example"
+                            tooltip="Listen to example"
+                            size="sm"
+                            variant={
+                              speakingText === exampleSpeechText
+                                ? 'secondary'
+                                : 'ghost'
+                            }
+                            icon={<VolumeUp size={14} />}
+                            onClick={() => speak(exampleSpeechText)}
+                          />
+                        ) : null}
+                      </Stack>
+                    </Blockquote>
+                  ) : null}
+                </Stack>
+              </Card>
+            ) : null}
+
+            {recentLookups.length > 0 ? (
+              <>
+                <Divider />
+                <Stack gap={2}>
+                  <Text type="label" color="secondary">
+                    Recent this session
+                  </Text>
+                  <List hasDividers edge="flush" density="compact">
+                    {recentLookups.map((item) => (
+                      <ListItem
+                        key={item.id}
+                        itemKey={item.id}
+                        label={item.german}
+                        description={item.english}
+                        endContent={
+                          <Text type="supporting" hasTabularNumbers>
+                            {item.lookupCount}×
+                          </Text>
+                        }
+                        onClick={() =>
+                          setResult({
+                            word: item,
+                            isNew: false,
+                            fromCache: true,
+                          })
+                        }
+                      />
+                    ))}
+                  </List>
+                </Stack>
+              </>
+            ) : null}
+          </Stack>
+        </LayoutContent>
+      }
+    />
   )
 
   if (isMobile) {

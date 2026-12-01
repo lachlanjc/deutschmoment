@@ -1,13 +1,14 @@
-import * as stylex from '@stylexjs/stylex'
 import { Badge } from '@astryxdesign/core/Badge'
-import { Button } from '@astryxdesign/core/Button'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { List, ListItem } from '@astryxdesign/core/List'
-import { Stack } from '@astryxdesign/core/Stack'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@astryxdesign/core/SegmentedControl'
+import { Stack, StackItem } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
-import { spacingVars } from '@astryxdesign/core/theme/tokens.stylex'
 import {
   ArrowUpRight,
   Search,
@@ -19,24 +20,19 @@ import { isWordDue } from '../lib/srs'
 import { useGermanSpeech } from '../lib/tts'
 import type { WordItem } from '../server/words'
 
-const styles = stylex.create({
-  filterRow: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: spacingVars['--spacing-2'],
-    alignItems: 'center',
-  },
-})
-
-function formatDueBadge(word: WordItem, now: number) {
+function formatDueStatus(word: WordItem, now: number) {
   if (isWordDue(word.dueAt, now)) {
-    return <Badge variant="warning" label="Due now" />
+    return <Badge variant="warning" label="Due" />
   }
   const diffDays = Math.max(
     1,
     Math.ceil((word.dueAt - now) / (24 * 60 * 60 * 1000)),
   )
-  return <Badge variant="neutral" label={`In ${diffDays}d`} />
+  return (
+    <Text type="supporting" hasTabularNumbers>
+      In {diffDays}d
+    </Text>
+  )
 }
 
 interface WordsLibraryProps {
@@ -82,11 +78,11 @@ export function WordsLibrary({
       <Stack
         direction="horizontal"
         justify="between"
-        align="end"
+        align="center"
         wrap="wrap"
         gap={3}
       >
-        <div style={{ flexGrow: 1, minWidth: '220px' }}>
+        <StackItem size="fill">
           <TextInput
             label="Filter words"
             isLabelHidden
@@ -96,19 +92,24 @@ export function WordsLibrary({
             startIcon={<Search size={15} />}
             hasClear
           />
-        </div>
+        </StackItem>
 
-        <div {...stylex.props(styles.filterRow)}>
-          {partsOfSpeech.map((pos) => (
-            <Button
-              key={pos}
-              label={pos === 'all' ? 'All' : pos}
-              size="sm"
-              variant={posFilter === pos ? 'primary' : 'secondary'}
-              onClick={() => setPosFilter(pos)}
-            />
-          ))}
-        </div>
+        {partsOfSpeech.length > 1 ? (
+          <SegmentedControl
+            size="sm"
+            value={posFilter}
+            onChange={setPosFilter}
+            label="Filter by part of speech"
+          >
+            {partsOfSpeech.map((pos) => (
+              <SegmentedControlItem
+                key={pos}
+                value={pos}
+                label={pos === 'all' ? 'All' : pos}
+              />
+            ))}
+          </SegmentedControl>
+        ) : null}
       </Stack>
 
       {filteredWords.length === 0 ? (
@@ -118,13 +119,22 @@ export function WordsLibrary({
         />
       ) : (
         <List hasDividers edge="flush" density="spacious">
-          {filteredWords.map((word) => (
-            <ListItem
-              key={word.id}
-              itemKey={word.id}
-              align="first-line"
-              label={
-                <Stack gap={1}>
+          {filteredWords.map((word) => {
+            const metaLine = [
+              word.partOfSpeech,
+              word.plural ? `pl. ${word.plural}` : null,
+              word.verbForms,
+              `${word.lookupCount}×`,
+            ]
+              .filter(Boolean)
+              .join(' · ')
+
+            return (
+              <ListItem
+                key={word.id}
+                itemKey={word.id}
+                align="first-line"
+                label={
                   <Stack
                     direction="horizontal"
                     gap={2}
@@ -133,57 +143,56 @@ export function WordsLibrary({
                   >
                     <Text weight="semibold">{word.german}</Text>
                     <Text color="secondary">{word.english}</Text>
-                    <Badge variant="neutral" label={word.partOfSpeech} />
-                    <Badge variant="info" label={`${word.lookupCount}×`} />
-                    {formatDueBadge(word, now)}
                   </Stack>
-                  {word.plural ? (
-                    <Text type="supporting">Plural: {word.plural}</Text>
-                  ) : null}
-                  {word.verbForms ? (
-                    <Text type="supporting">Forms: {word.verbForms}</Text>
-                  ) : null}
-                  {word.example ? (
-                    <Text type="supporting">{word.example}</Text>
-                  ) : null}
-                </Stack>
-              }
-              endContent={
-                <Stack direction="horizontal" gap={1} align="center">
-                  {ttsSupported ? (
+                }
+                description={
+                  <Stack gap={0.5}>
+                    {metaLine ? (
+                      <Text type="supporting">{metaLine}</Text>
+                    ) : null}
+                    {word.example ? (
+                      <Text type="supporting">{word.example}</Text>
+                    ) : null}
+                  </Stack>
+                }
+                endContent={
+                  <Stack direction="horizontal" gap={1.5} align="center">
+                    {formatDueStatus(word, now)}
+                    {ttsSupported ? (
+                      <IconButton
+                        label="Listen to pronunciation"
+                        tooltip="Listen (de-DE)"
+                        size="sm"
+                        variant={
+                          speakingText === word.german ? 'secondary' : 'ghost'
+                        }
+                        icon={<VolumeUp size={14} />}
+                        onClick={() => speak(word.german)}
+                      />
+                    ) : null}
+                    {word.sourceEntryId ? (
+                      <IconButton
+                        label="Open source entry"
+                        tooltip="Open source entry"
+                        size="sm"
+                        variant="ghost"
+                        icon={<ArrowUpRight size={14} />}
+                        onClick={() => onOpenEntry(word.sourceEntryId!)}
+                      />
+                    ) : null}
                     <IconButton
-                      label="Listen to pronunciation"
-                      tooltip="Listen (de-DE)"
-                      size="sm"
-                      variant={
-                        speakingText === word.german ? 'secondary' : 'ghost'
-                      }
-                      icon={<VolumeUp size={14} />}
-                      onClick={() => speak(word.german)}
-                    />
-                  ) : null}
-                  {word.sourceEntryId ? (
-                    <IconButton
-                      label="Open source entry"
-                      tooltip="Open source entry"
+                      label="Remove word"
+                      tooltip="Remove word"
                       size="sm"
                       variant="ghost"
-                      icon={<ArrowUpRight size={14} />}
-                      onClick={() => onOpenEntry(word.sourceEntryId!)}
+                      icon={<Trash size={14} />}
+                      onClick={() => void onDeleteWord(word.id)}
                     />
-                  ) : null}
-                  <IconButton
-                    label="Remove word"
-                    tooltip="Remove word"
-                    size="sm"
-                    variant="ghost"
-                    icon={<Trash size={14} />}
-                    onClick={() => void onDeleteWord(word.id)}
-                  />
-                </Stack>
-              }
-            />
-          ))}
+                  </Stack>
+                }
+              />
+            )
+          })}
         </List>
       )}
     </Stack>

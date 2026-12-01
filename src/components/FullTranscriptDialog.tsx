@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
+import { Grid } from '@astryxdesign/core/Grid'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
 import { Stack } from '@astryxdesign/core/Stack'
@@ -30,14 +31,6 @@ const styles = stylex.create({
     lineHeight: 1.8,
     color: colorVars['--color-text-primary'],
     whiteSpace: 'pre-wrap',
-  },
-  sideBySideGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr)',
-    gap: spacingVars['--spacing-6'],
-    '@media (min-width: 768px)': {
-      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-    },
   },
 })
 
@@ -187,10 +180,11 @@ export function FullTranscriptDialog({
                 {fullViewTab === 'side-by-side' &&
                 correctedText &&
                 transcript ? (
-                  <div
+                  <Grid
                     id={`entry-panel-side-by-side-${entryId}`}
                     role="tabpanel"
-                    {...stylex.props(styles.sideBySideGrid)}
+                    columns={{ minWidth: 320, max: 2 }}
+                    gap={6}
                   >
                     <Stack gap={2}>
                       <Text type="label" color="secondary">
@@ -212,7 +206,7 @@ export function FullTranscriptDialog({
                         {renderClickableText(transcript, 'full-sbs-v', true)}
                       </div>
                     </Stack>
-                  </div>
+                  </Grid>
                 ) : null}
               </Stack>
             </div>
