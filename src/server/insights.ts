@@ -20,7 +20,7 @@ import {
 import { getLocalDateString } from '../lib/recorder'
 import { generateMicroDrillWithAi } from './ai'
 import { requireUser } from './auth'
-import { toWordItem, type WordItem } from './words'
+import { toWordItem, type WordItem } from './word-helpers'
 
 export interface InsightsData {
   todayDate: string

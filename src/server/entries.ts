@@ -16,7 +16,7 @@ import { getLocalDateString } from '../lib/recorder'
 import { analyzeTranscript, transcribeAudio } from './ai'
 import { requireUser } from './auth'
 import { deleteAudioObject, getAudioObject } from './r2'
-import { getSavedWordTerms, toWordItem } from './words'
+import { getSavedWordTerms, toWordItem } from './word-helpers'
 
 export type ClientMistake = Omit<MistakeRow, 'userEmail' | 'category'> & {
   category: MistakeCategory
