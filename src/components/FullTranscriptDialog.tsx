@@ -101,22 +101,52 @@ export function FullTranscriptDialog({
     >
       <Layout
         header={
-          <DialogHeader
-            title="Full transcript"
-            subtitle={subtitle}
-            onOpenChange={onOpenChange}
-            hasDivider
-            endContent={
-              <IconButton
-                label={copiedFullView ? 'Copied' : 'Copy transcript'}
-                tooltip={copiedFullView ? 'Copied' : 'Copy transcript'}
-                size="sm"
-                variant="ghost"
-                icon={copiedFullView ? <Check size={16} /> : <Copy size={16} />}
-                onClick={() => void handleCopyFullTranscript()}
-              />
-            }
-          />
+          <Stack gap={0}>
+            <DialogHeader
+              title="Full transcript"
+              subtitle={subtitle}
+              onOpenChange={onOpenChange}
+              hasDivider={false}
+              endContent={
+                <IconButton
+                  label={copiedFullView ? 'Copied' : 'Copy transcript'}
+                  tooltip={copiedFullView ? 'Copied' : 'Copy transcript'}
+                  size="sm"
+                  variant="ghost"
+                  icon={copiedFullView ? <Check size={16} /> : <Copy size={16} />}
+                  onClick={() => void handleCopyFullTranscript()}
+                />
+              }
+            />
+            <TabList
+              value={fullViewTab}
+              onChange={(val) => setFullViewTab(val as FullViewTab)}
+              hasDivider
+              role="tablist"
+            >
+              {correctedText ? (
+                <Tab
+                  value="corrected"
+                  label="Corrected"
+                  panelId={`entry-panel-corrected-${entryId}`}
+                />
+              ) : null}
+              {transcript ? (
+                <Tab
+                  value="verbatim"
+                  label="Verbatim"
+                  panelId={`entry-panel-verbatim-${entryId}`}
+                />
+              ) : null}
+              {correctedText && transcript ? (
+                <Tab
+                  value="side-by-side"
+                  label="Side by side"
+                  panelId={`entry-panel-side-by-side-${entryId}`}
+                />
+              ) : null}
+            </TabList>
+          </Stack>
         }
         content={
           <LayoutContent isScrollable>
@@ -128,34 +158,6 @@ export function FullTranscriptDialog({
               )}
             >
               <Stack gap={5}>
-                <TabList
-                  value={fullViewTab}
-                  onChange={(val) => setFullViewTab(val as FullViewTab)}
-                  hasDivider
-                  role="tablist"
-                >
-                  {correctedText ? (
-                    <Tab
-                      value="corrected"
-                      label="Corrected"
-                      panelId={`entry-panel-corrected-${entryId}`}
-                    />
-                  ) : null}
-                  {transcript ? (
-                    <Tab
-                      value="verbatim"
-                      label="Verbatim"
-                      panelId={`entry-panel-verbatim-${entryId}`}
-                    />
-                  ) : null}
-                  {correctedText && transcript ? (
-                    <Tab
-                      value="side-by-side"
-                      label="Side by side"
-                      panelId={`entry-panel-side-by-side-${entryId}`}
-                    />
-                  ) : null}
-                </TabList>
 
                 {fullViewTab === 'corrected' && correctedText ? (
                   <div

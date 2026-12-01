@@ -48,7 +48,7 @@ const styles = stylex.create({
   headerInner: {
     maxWidth: '960px',
     marginInline: 'auto',
-    paddingInline: spacingVars['--spacing-4'],
+    paddingInline: 0,
     paddingBlock: spacingVars['--spacing-3'],
     display: 'flex',
     alignItems: 'center',

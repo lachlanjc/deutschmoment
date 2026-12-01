@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 import { Badge } from '@astryxdesign/core/Badge'
+import { AlertDialog } from '@astryxdesign/core/AlertDialog'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { List, ListItem } from '@astryxdesign/core/List'
 import { Stack } from '@astryxdesign/core/Stack'
@@ -7,7 +8,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { colorVars } from '@astryxdesign/core/theme/tokens.stylex'
 import { ArrowRight, Bookmark, Trash } from '@saman-icons/react/sharp-outline'
 import { Bookmark as BookmarkFilled } from '@saman-icons/react/sharp-filled'
-import type { RefObject } from 'react'
+import { useState, type RefObject } from 'react'
 import { MISTAKE_CATEGORY_META, isWordAddableCategory } from '../lib/mistakes'
 import type { ClientMistake } from '../server/entries'
 import { badgeVariantForCategory } from './mistakeBadge'
@@ -64,6 +65,8 @@ export function CorrectionsList({
   onAddWord,
   onDeleteMistake,
 }: CorrectionsListProps) {
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
+
   return (
     <Stack gap={2}>
       <Stack direction="horizontal" gap={2} align="center">
@@ -157,7 +160,7 @@ export function CorrectionsList({
                         isLoading={deletingMistakeId === mistake.id}
                         onClick={(e) => {
                           e.stopPropagation()
-                          void onDeleteMistake(mistake.id)
+                          setPendingDeleteId(mistake.id)
                         }}
                       />
                     ) : null}
@@ -168,6 +171,25 @@ export function CorrectionsList({
           )
         })}
       </List>
+
+      {onDeleteMistake ? (
+        <AlertDialog
+          isOpen={pendingDeleteId !== null}
+          onOpenChange={(open) => {
+            if (!open) setPendingDeleteId(null)
+          }}
+          title="Delete correction?"
+          description="This removes this correction note from the entry."
+          actionLabel="Delete correction"
+          actionVariant="destructive"
+          onConfirm={() => {
+            if (!pendingDeleteId) return
+            const id = pendingDeleteId
+            setPendingDeleteId(null)
+            void onDeleteMistake(id)
+          }}
+        />
+      ) : null}
     </Stack>
   )
 }
