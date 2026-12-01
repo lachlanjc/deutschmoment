@@ -1,7 +1,9 @@
 import { GoogleGenAI, Type } from '@google/genai'
 import { z } from 'zod'
+import type { MicroDrillItem } from '../lib/drill'
 import {
   MISTAKE_CATEGORIES,
+  MISTAKE_CATEGORY_META,
   normalizeMistakeCategory,
   type MistakeCategory,
 } from '../lib/mistakes'
@@ -280,4 +282,96 @@ export async function lookupWordWithAi(
     verbForms: cleanNullable(parsed.verb_forms),
     example: parsed.example.trim(),
   }
+}
+
+const MicroDrillItemSchema = z.object({
+  prompt: z.string().min(1),
+  english_cue: z.string().min(1),
+  answer: z.string().min(1),
+  full_sentence: z.string().min(1),
+  explanation: z.string().min(1),
+})
+
+const MicroDrillResponseSchema = z.object({
+  items: z.array(MicroDrillItemSchema).min(1).max(5),
+})
+
+export async function generateMicroDrillWithAi(
+  category: MistakeCategory,
+  examples: Array<{ original: string; correction: string; explanation: string }>,
+): Promise<MicroDrillItem[]> {
+  const ai = await getAiClient()
+  const meta = MISTAKE_CATEGORY_META[category]
+
+  const formattedExamples = examples
+    .map(
+      (ex, idx) =>
+        `${idx + 1}. "${ex.original}" → "${ex.correction}" (${ex.explanation})`,
+    )
+    .join('\n')
+
+  const response = await ai.models.generateContent({
+    model: TRANSCRIBE_AND_CORRECT_MODEL,
+    contents: [
+      {
+        text: [
+          `You are a practical German speaking tutor designing a 5-sentence fill-in-the-blank drill for the category "${meta.label}" (${meta.description}).`,
+          'Write 5 everyday, conversational German sentences that specifically practice patterns from this learner’s own recent corrections below (without merely repeating the exact sentences word-for-word).',
+          'For each item return:',
+          '- `prompt`: a natural German sentence containing exactly one `___` blank where the missing target form belongs.',
+          '- `english_cue`: short natural English cue for the whole sentence or missing phrase so the intended meaning is unambiguous.',
+          '- `answer`: the exact German word or short phrase that fills `___`.',
+          '- `full_sentence`: the complete corrected German sentence with `answer` filled in.',
+          '- `explanation`: a concise 1-sentence grammar explanation in English.',
+          '',
+          'Learner’s recent corrections in this category:',
+          formattedExamples,
+        ].join('\n'),
+      },
+    ],
+    config: {
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: Type.OBJECT,
+        properties: {
+          items: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                prompt: { type: Type.STRING },
+                english_cue: { type: Type.STRING },
+                answer: { type: Type.STRING },
+                full_sentence: { type: Type.STRING },
+                explanation: { type: Type.STRING },
+              },
+              required: [
+                'prompt',
+                'english_cue',
+                'answer',
+                'full_sentence',
+                'explanation',
+              ],
+            },
+          },
+        },
+        required: ['items'],
+      },
+    },
+  })
+
+  const raw = response.text?.trim()
+  if (!raw) {
+    throw new Error('Gemini returned an empty micro-drill response')
+  }
+
+  const parsed = MicroDrillResponseSchema.parse(JSON.parse(raw))
+  return parsed.items.map((item) => ({
+    id: crypto.randomUUID(),
+    prompt: item.prompt.trim(),
+    englishCue: item.english_cue.trim(),
+    answer: item.answer.trim(),
+    fullSentence: item.full_sentence.trim(),
+    explanation: item.explanation.trim(),
+  }))
 }
