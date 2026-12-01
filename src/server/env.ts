@@ -63,9 +63,6 @@ export async function getServerEnv(): Promise<ServerEnv> {
     procEnv,
     'TURSO_AUTH_TOKEN',
     'DATABASE_AUTH_TOKEN',
-    'DATBASE_AUTH_TOKEN',
-    'DATABASE_TOKEN',
-    'DATBASE_TOKEN',
   )
   const geminiApiKey = readString(cfEnv, procEnv, 'GEMINI_API_KEY') ?? ''
   const cfTeamDomain = readString(cfEnv, procEnv, 'CF_ACCESS_TEAM_DOMAIN')

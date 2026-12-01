@@ -20,11 +20,7 @@ export default defineConfig({
   dbCredentials: {
     url: cleanEnv(process.env.TURSO_DATABASE_URL ?? process.env.DATABASE_URL) ?? '',
     authToken: cleanEnv(
-      process.env.TURSO_AUTH_TOKEN ??
-        process.env.DATABASE_AUTH_TOKEN ??
-        process.env.DATBASE_AUTH_TOKEN ??
-        process.env.DATABASE_TOKEN ??
-        process.env.DATBASE_TOKEN,
+      process.env.TURSO_AUTH_TOKEN ?? process.env.DATABASE_AUTH_TOKEN,
     ),
   },
 })
