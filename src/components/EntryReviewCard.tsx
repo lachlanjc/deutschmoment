@@ -519,19 +519,14 @@ export function EntryReviewCard({
                     <Text type="label" color="secondary">
                       Corrected version
                     </Text>
-                    <Stack direction="horizontal" gap={2} align="center">
-                      <Text type="supporting">
-                        Tap any highlight to jump to its explanation
-                      </Text>
-                      <IconButton
-                        label="Full transcript view"
-                        tooltip="Full transcript view"
-                        size="sm"
-                        variant="ghost"
-                        icon={<Expand size={14} />}
-                        onClick={() => openFullView('corrected')}
-                      />
-                    </Stack>
+                    <IconButton
+                      label="Full transcript view"
+                      tooltip="Full transcript view"
+                      size="sm"
+                      variant="ghost"
+                      icon={<Expand size={14} />}
+                      onClick={() => openFullView('corrected')}
+                    />
                   </Stack>
                   <div {...stylex.props(styles.prose)}>
                     {correctedSegments.map((seg, idx) =>

@@ -14,7 +14,6 @@ import {
 } from '@astryxdesign/core/theme/tokens.stylex'
 import { createFileRoute, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import {
-  Book,
   Microphone,
   ArrowRotateClockwise,
   Square,
@@ -38,6 +37,7 @@ import {
   getLocalDateString,
   pickSupportedAudioMimeType,
 } from '../lib/recorder'
+import { useWakeLock } from '../lib/wake-lock'
 import {
   correctEntryFn,
   deleteEntryFn,
@@ -61,7 +61,6 @@ const styles = stylex.create({
     fontSize: '2.75rem',
     fontWeight: 600,
     fontVariantNumeric: 'tabular-nums',
-    letterSpacing: '-0.03em',
     color: colorVars['--color-text-primary'],
     lineHeight: 1.1,
   },
@@ -155,7 +154,7 @@ function TodayErrorView({ error }: ErrorComponentProps) {
 function TodayPage() {
   const loaderData = Route.useLoaderData()
   const router = useRouter()
-  const { openDrawer, setCurrentEntryId } = useDictionary()
+  const { setCurrentEntryId } = useDictionary()
   const [todayDate, setTodayDate] = useState(loaderData.date)
 
   const [entries, setEntries] = useState<ClientEntry[]>(loaderData.entries)
@@ -172,6 +171,8 @@ function TodayPage() {
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [recorderError, setRecorderError] = useState<string | null>(null)
   const [levels, setLevels] = useState<number[]>(() => Array(18).fill(0.15))
+
+  useWakeLock(isRecording || uploadingId !== null)
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -581,16 +582,6 @@ function TodayPage() {
               />
             ))}
           </div>
-
-          <Stack direction="horizontal" gap={2} wrap="wrap" justify="center">
-            <Button
-              label="Open dictionary"
-              variant="secondary"
-              size="sm"
-              icon={<Book size={15} />}
-              onClick={() => openDrawer()}
-            />
-          </Stack>
 
           {recorderError ? (
             <Banner
