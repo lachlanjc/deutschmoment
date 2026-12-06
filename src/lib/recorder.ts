@@ -52,8 +52,12 @@ export function formatDuration(seconds: number): string {
 }
 
 export function getLocalDateString(date: Date = new Date()): string {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
+  const shifted = new Date(date)
+  if (shifted.getHours() < 3) {
+    shifted.setDate(shifted.getDate() - 1)
+  }
+  const y = shifted.getFullYear()
+  const m = String(shifted.getMonth() + 1).padStart(2, '0')
+  const d = String(shifted.getDate()).padStart(2, '0')
   return `${y}-${m}-${d}`
 }
