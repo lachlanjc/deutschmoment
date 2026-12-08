@@ -299,7 +299,7 @@ export const getJournalEntriesFn = createServerFn({ method: 'GET' }).handler(
       const sourceText = row.correctedText || row.transcript || ''
       const snippet =
         sourceText.length > 140
-          ? `${sourceText.slice(0, 137).trimEnd()}...`
+          ? `${sourceText.slice(0, 137).trimEnd()}…`
           : sourceText
       return {
         id: row.id,

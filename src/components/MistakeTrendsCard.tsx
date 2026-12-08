@@ -92,10 +92,7 @@ export function MistakeTrendsCard({
         </Stack>
 
         {topTrendCategories.length === 0 ? (
-          <Text type="supporting">
-            No flagged mistakes yet — record and analyze entries to chart trends
-            over time.
-          </Text>
+          <Text type="supporting">No flagged mistakes yet.</Text>
         ) : (
           <svg
             viewBox="0 0 600 190"

@@ -62,13 +62,13 @@ export function PendingRecordingsList({
               status={isUploading ? 'info' : 'warning'}
               title={
                 isUploading
-                  ? `Uploading recording (${formatDuration(pending.durationSeconds)})...`
+                  ? `Uploading recording (${formatDuration(pending.durationSeconds)})…`
                   : `Saved locally (${formatDuration(pending.durationSeconds)}) — ready to upload`
               }
               description={
                 pending.lastError
                   ? `Last upload attempt failed: ${pending.lastError}`
-                  : 'Stored safely in your browser until upload completes.'
+                  : undefined
               }
               collapsible={false}
               endContent={

@@ -161,7 +161,6 @@ export function FlashcardSession({
       <EmptyState
         icon={<BookMarked size={28} />}
         title="No flashcards yet"
-        description="Look up words in the dictionary or tap 'Add to words' on vocabulary and gender mistakes in your journal."
         actions={
           <Button
             label="Open dictionary"

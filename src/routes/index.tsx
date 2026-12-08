@@ -305,7 +305,6 @@ function TodayPage() {
         <EmptyState
           icon={<Microphone size={28} />}
           title="No entries yet today"
-          description="Press record above and talk about your day in German — mistakes and English fillers are totally fine."
         />
       ) : (
         <Stack gap={4}>

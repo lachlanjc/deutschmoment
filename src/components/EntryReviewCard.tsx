@@ -407,9 +407,9 @@ export function EntryReviewCard({
           />
         )
       case 'transcribing':
-        return <Badge variant="info" label="Transcribing..." />
+        return <Badge variant="info" label="Transcribing…" />
       case 'correcting':
-        return <Badge variant="info" label="Checking grammar..." />
+        return <Badge variant="info" label="Checking grammar…" />
       case 'uploaded':
         return <Badge variant="warning" label="Uploaded" />
     }
@@ -495,19 +495,13 @@ export function EntryReviewCard({
               >
                 <Stack direction="horizontal" gap={3} align="center">
                   <Spinner size="md" />
-                  <Stack gap={0.5}>
-                    <Text weight="semibold">
-                      {entry.status === 'transcribing'
-                        ? 'Transcribing your German audio verbatim...'
-                        : entry.status === 'correcting'
-                          ? 'Reviewing grammar, articles, and phrasing...'
-                          : 'Audio uploaded — waiting for AI review'}
-                    </Text>
-                    <Text type="supporting">
-                      Preserving your exact spoken forms so every correction is
-                      accurate.
-                    </Text>
-                  </Stack>
+                  <Text weight="semibold">
+                    {entry.status === 'transcribing'
+                      ? 'Transcribing your German audio verbatim…'
+                      : entry.status === 'correcting'
+                        ? 'Reviewing grammar, articles, and phrasing…'
+                        : 'Audio uploaded — waiting for AI review'}
+                  </Text>
                 </Stack>
                 {entry.status === 'uploaded' && onRetryProcessing ? (
                   <Button

@@ -82,7 +82,7 @@ export function WordsLibrary({
           <TextInput
             label="Filter words"
             isLabelHidden
-            placeholder="Search German, English, or lemma..."
+            placeholder="Search German, English, or lemma…"
             value={searchQuery}
             onChange={setSearchQuery}
             startIcon={<Search size={16} />}
@@ -109,10 +109,7 @@ export function WordsLibrary({
       </Stack>
 
       {filteredWords.length === 0 ? (
-        <EmptyState
-          title="No matching words"
-          description="Try clearing your search filter or look up a new word in the dictionary."
-        />
+        <EmptyState title="No matching words" />
       ) : (
         <List hasDividers edge="flush" density="spacious">
           {filteredWords.map((word) => {

@@ -113,7 +113,6 @@ function JournalPage() {
         <EmptyState
           icon={<CalendarDays size={28} />}
           title="Your journal is empty"
-          description="Record your first 5-minute German journal entry today."
           actions={
             <Button
               label="Go to today"

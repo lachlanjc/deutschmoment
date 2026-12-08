@@ -151,7 +151,6 @@ function InsightsPage() {
         <EmptyState
           icon={<BarChart size={28} />}
           title="No insights yet"
-          description="Record a couple of journal entries and look up words to unlock streaks, mistake trends, and personal examples."
           actions={
             <Button
               label="Record today’s entry"
@@ -320,10 +319,7 @@ function InsightsPage() {
               </Stack>
 
               {data.topWords.length === 0 ? (
-                <Text type="supporting">
-                  Words you look up in the dictionary drawer will appear here
-                  ranked by lookup count.
-                </Text>
+                <Text type="supporting">No looked-up words yet.</Text>
               ) : (
                 <List hasDividers edge="flush">
                   {data.topWords.map((word) => (

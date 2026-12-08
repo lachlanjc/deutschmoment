@@ -228,7 +228,7 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
           <Stack direction="horizontal" gap={2} align="center" paddingBlock={2}>
             <Spinner size="sm" />
             <Text type="supporting">
-              Building a 5-sentence drill from your recent mistakes...
+              Building a 5-sentence drill from your recent mistakes…
             </Text>
           </Stack>
         ) : !drillSession ? (
@@ -331,7 +331,7 @@ export function MicroDrillCard({ categoryTotals }: MicroDrillCardProps) {
                   <StackItem size="fill">
                     <TextInput
                       label="Your answer"
-                      placeholder="Type the missing German word or phrase..."
+                      placeholder="Type the missing German word or phrase…"
                       value={drillInput}
                       onChange={setDrillInput}
                       hasAutoFocus

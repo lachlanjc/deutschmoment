@@ -188,7 +188,7 @@ export function DictionaryDrawer() {
               >
                 <Spinner size="sm" />
                 <Text type="supporting">
-                  Looking up lemma, grammar forms, and example...
+                  Looking up lemma, grammar forms, and example…
                 </Text>
               </Stack>
             ) : null}
