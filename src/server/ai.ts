@@ -18,7 +18,7 @@ async function getAiClient(): Promise<GoogleGenAI> {
   if (!env.GEMINI_API_KEY) {
     throw new Error('GEMINI_API_KEY is not configured.')
   }
-  return new GoogleGenAI({ apiKey: env.GEMINI_API_KEY })
+  return new GoogleGenAI({ apiKey: env.GEMINI_API_KEY, apiVersion: 'v1beta' })
 }
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
