@@ -1,10 +1,12 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Center } from '@astryxdesign/core/Center'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
+import { LinkProvider } from '@astryxdesign/core/Link'
 import { Theme } from '@astryxdesign/core/theme'
 import { InfoCircle } from '@saman-icons/react/sharp-outline'
 import {
   HeadContent,
+  Link,
   Outlet,
   Scripts,
   createRootRoute,
@@ -128,12 +130,14 @@ function RootLayout() {
   const { identity } = Route.useLoaderData()
   return (
     <Theme theme={notebookTheme}>
-      <DictionaryProvider>
-        <AppShell identity={identity}>
-          <Outlet />
-        </AppShell>
-        <DictionaryDrawerHost />
-      </DictionaryProvider>
+      <LinkProvider component={Link}>
+        <DictionaryProvider>
+          <AppShell identity={identity}>
+            <Outlet />
+          </AppShell>
+          <DictionaryDrawerHost />
+        </DictionaryProvider>
+      </LinkProvider>
     </Theme>
   )
 }

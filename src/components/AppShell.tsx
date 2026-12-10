@@ -222,6 +222,7 @@ export function AppShell({
 
                 {identity ? (
                   <Button
+                    as="a"
                     label="Sign out"
                     href={
                       identity.isLocalDev ? undefined : '/cdn-cgi/access/logout'
@@ -260,6 +261,7 @@ export function AppShell({
       {identity ? (
         <span {...stylex.props(styles.mobileLogoutWrap)}>
           <Button
+            as="a"
             label="Sign out"
             href={identity.isLocalDev ? undefined : '/cdn-cgi/access/logout'}
             isDisabled={identity.isLocalDev}
