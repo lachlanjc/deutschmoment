@@ -22,7 +22,7 @@
   "dependencies": {
     "@astryxdesign/core": "latest",
     "@astryxdesign/theme-neutral": "^0.7.17",
-    "@google/genai": "latest",
+    "@google/genai": "^3.9.0",
     "@libsql/client": "latest",
     "@saman-icons/react": "1.1.0",
     "@stylexjs/stylex": "latest",

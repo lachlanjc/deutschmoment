@@ -1,8 +1,4 @@
-import {
-  AudioTranscriptionConfigMode,
-  GoogleGenAI,
-  Type,
-} from '@google/genai'
+import { GoogleGenAI, Type } from '@google/genai'
 import { z } from 'zod'
 import type { MicroDrillItem } from '../lib/drill'
 import {
@@ -49,25 +45,25 @@ export async function transcribeAudio(
   const base64 = arrayBufferToBase64(audioBytes)
   const mimeType = sanitizeAudioMimeType(audioMimeType)
 
-  const response = await ai.models.generateContent({
+  const interaction = await ai.interactions.create({
     model: TRANSCRIBE_MODEL,
-    contents: [
+    input: [
       {
-        inlineData: {
-          mimeType,
-          data: base64,
-        },
+        type: 'audio',
+        data: base64,
+        mime_type: mimeType,
       },
     ],
-    config: {
-      audioTranscriptionConfig: {
-        languageCodes: ['de-DE', 'en-US'],
-        mode: AudioTranscriptionConfigMode.VERBATIM,
+    generation_config: {
+      transcription_config: {
+        language_codes: ['de-DE', 'en-US'],
+        mode: 'verbatim',
       },
     },
+    store: false,
   })
 
-  const text = response.text?.trim()
+  const text = interaction.output_text?.trim()
   if (!text) {
     throw new Error('Gemini returned an empty transcript')
   }
