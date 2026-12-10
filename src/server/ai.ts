@@ -1,4 +1,8 @@
-import { GoogleGenAI, Type } from '@google/genai'
+import {
+  AudioTranscriptionConfigMode,
+  GoogleGenAI,
+  Type,
+} from '@google/genai'
 import { z } from 'zod'
 import type { MicroDrillItem } from '../lib/drill'
 import {
@@ -9,7 +13,8 @@ import {
 } from '../lib/mistakes'
 import { getServerEnv } from './env'
 
-const TRANSCRIBE_AND_CORRECT_MODEL = 'gemini-3.8-flash'
+const TRANSCRIBE_MODEL = 'gemini-transcribe-1'
+const CORRECTION_MODEL = 'gemini-3.8-flash'
 const DICTIONARY_MODEL = 'gemini-3.5-flash-lite'
 
 async function getAiClient(): Promise<GoogleGenAI> {
@@ -45,18 +50,8 @@ export async function transcribeAudio(
   const mimeType = sanitizeAudioMimeType(audioMimeType)
 
   const response = await ai.models.generateContent({
-    model: TRANSCRIBE_AND_CORRECT_MODEL,
+    model: TRANSCRIBE_MODEL,
     contents: [
-      {
-        text: [
-          'Transcribe this German speaking journal entry STRICTLY VERBATIM.',
-          'CRITICAL RULES:',
-          '1. Preserve every grammatical mistake exactly as spoken — do NOT silently fix wrong articles (e.g. "der Haus"), wrong cases, wrong verb conjugations, wrong word order, or wrong tenses.',
-          '2. If the speaker switches to English for a word or phrase, transcribe those English words verbatim as spoken. However, when a word is a German/English cognate spoken in a German sentence (e.g. "Projekt", "Musik", "Computer"), use German spelling.',
-          '3. Add natural punctuation (periods, commas, question marks) and German capitalization where standard, without altering the spoken words or grammar.',
-          '4. Output ONLY the verbatim transcript text with no preamble or commentary.',
-        ].join('\n'),
-      },
       {
         inlineData: {
           mimeType,
@@ -64,6 +59,12 @@ export async function transcribeAudio(
         },
       },
     ],
+    config: {
+      audioTranscriptionConfig: {
+        languageCodes: ['de-DE', 'en-US'],
+        mode: AudioTranscriptionConfigMode.VERBATIM,
+      },
+    },
   })
 
   const text = response.text?.trim()
@@ -109,7 +110,7 @@ export async function analyzeTranscript(
   const ai = await getAiClient()
 
   const response = await ai.models.generateContent({
-    model: TRANSCRIBE_AND_CORRECT_MODEL,
+    model: CORRECTION_MODEL,
     contents: [
       {
         text: [
@@ -315,7 +316,7 @@ export async function generateMicroDrillWithAi(
     .join('\n')
 
   const response = await ai.models.generateContent({
-    model: TRANSCRIBE_AND_CORRECT_MODEL,
+    model: CORRECTION_MODEL,
     contents: [
       {
         text: [
